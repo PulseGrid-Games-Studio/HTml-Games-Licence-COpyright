@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Grid: Tower Defense (Remastered)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg-deep: #060b1e;
+      --bg-panel: #0d1b4c;
+      --bg-card: #122563;
+      --neon-cyan: #00f0ff;
+      --neon-blue: #5bc0eb;
+      --border-blue: #1f5c94;
+      --text-main: #eaf7ff;
+      --text-muted: #98bfe0;
+      --accent-green: #2ee59d;
+      --accent-amber: #ffbe3b;
+      --accent-red: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #10235e 0%, var(--bg-deep) 72%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100%;
+      max-height: 100%;
+      background: rgba(10, 21, 58, 0.94);
+      border: 1px solid #245f9b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top-hud {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #081233;
+      border-bottom: 1px solid #1b4d82;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid #2969a8;
+      border-radius: 6px;
+      padding: 4px 9px;
+      color: var(--text-main);
+    }
+
+    .stat-pill span {
+      color: var(--neon-cyan);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 7px;
+      border: 1px solid #2e77b5;
+      background: #142f73;
+      color: var(--text-main);
+      font-weight: 600;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: #1d439c;
+      border-color: var(--neon-cyan);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #1b65a8;
+      border-color: var(--neon-cyan);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: #155e49;
+      border-color: var(--accent-green);
+      color: #e8fff6;
+    }
+
+    .btn-warn {
+      background: #6b4910;
+      border-color: var(--accent-amber);
+      color: #fff6df;
+    }
+
+    .main-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 10px;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+
+    .board-column {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      border: 2px solid #2b76ba;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #070e24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .menu-overlay-card {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 13, 36, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      gap: 12px;
+    }
+
+    .menu-overlay-card.hidden {
+      display: none;
+    }
+
+    .menu-overlay-card h2 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      color: var(--neon-cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+    }
+
+    .menu-overlay-card p {
+      margin: 0;
+      max-width: 460px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      font-size: 0.9rem;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .bottom-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #09153b;
+      border: 1px solid #1d4a7d;
+      border-radius: 7px;
+    }
+
+    .bottom-bar-left,
+    .bottom-bar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .shop-column {
+      min-height: 0;
+      height: 100%;
+      background: #09153b;
+      border: 1px solid #1f558e;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .shop-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .shop-header h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--neon-blue);
+    }
+
+    .shop-search {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid #2b6ca8;
+      background: #060e28;
+      color: var(--text-main);
+      font-size: 0.82rem;
+    }
+
+    .tower-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .tower-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid #24578c;
+      text-align: left;
+      width: 100%;
+    }
+
+    .tower-item.selected {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 1px var(--neon-cyan);
+      background: #193685;
+    }
+
+    .tower-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tower-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tower-stats {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .tower-cost-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      white-space: nowrap;
+    }
+
+    /* Modals (Settings and Credits) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(4, 9, 24, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0c1d4f;
+      border: 2px solid #2d77b8;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      color: var(--neon-cyan);
+      font-size: 1.2rem;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-row label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--neon-blue);
+    }
+  #pulse-tutorial {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  width: 90%;
+  max-width: 600px;
+}
+
+.pulse-caja {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(10, 15, 28, 0.95);
+  border: 2px solid #00f0ff;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+  border-radius: 10px;
+  padding: 15px;
+  color: #fff;
+  font-family: monospace, sans-serif;
+}
+
+.pulse-avatar {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border: 2px solid #00f0ff;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.pulse-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pulse-contenido {
+  flex: 1;
+}
+
+#pulse-nombre {
+  color: #00f0ff;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+#pulse-texto {
+  margin: 6px 0 10px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#pulse-btn {
+  background: #00f0ff;
+  color: #050a14;
+  border: none;
+  padding: 6px 14px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--neon-cyan);
+    }
+
+    /* Personalize Tower! menu container fitted to browser viewport */
+    #personalize-tower-screen.hidden {
+      display: none;
+    }
+
+    #personalize-tower-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 999;
+      background: #0d1b4c;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #5bc0eb;
+    }
+
+    .pt-panel {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      background: #0d1b4c;
+      overflow: hidden;
+    }
+
+    .pt-left {
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pt-title {
+      margin: 0;
+      font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+      font-weight: 700;
+      color: #5bc0eb;
+      -webkit-text-stroke: 1.5px #19568c;
+      text-shadow: 0 3px 0 #08102e;
+      letter-spacing: 0.5px;
+    }
+
+    .pt-preview-box {
+      background: #ffffff;
+      border: 4px solid #090b10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      gap: 6px;
+      max-height: 62vh;
+    }
+
+    #pt-preview-canvas {
+      width: 100%;
+      max-width: 520px;
+      height: 200px;
+      background: #ffffff;
+      display: block;
+    }
+
+    .pt-texture-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pt-chip {
+      background: #1b4f7a;
+      color: #d6f4ff;
+      border: 1px solid #2e77b5;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .pt-chip.active {
+      background: #2874b8;
+      border-color: #7ad7ff;
+      font-weight: 600;
+    }
+
+    #pt-color-picker {
+      width: 34px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid #1b4f7a;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .pt-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .pt-btn {
+      padding: 9px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 2px solid #2a75b3;
+      background: #13296b;
+      color: #8ad8ff;
+      cursor: pointer;
+    }
+
+    .pt-btn-primary {
+      background: #1f5c94;
+      color: #ffffff;
+    }
+
+    .pt-right {
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      border-left: 3px solid #1b5c96;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .pt-row {
+      display: grid;
+      grid-template-columns: 110px 24px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-bottom: 3px solid #1b5c96;
+    }
+
+    .pt-row:last-child {
+      border-bottom: none;
+    }
+
+    .pt-label {
+      font-size: 1.2rem;
+      line-height: 1.1;
+      color: #5bc0eb;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .pt-colon {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #5bc0eb;
+      text-align: center;
+    }
+
+    .pt-custom-control {
+      display: flex;
+      align-items: center;
+      background: #1f5c94;
+      border: 1px solid #347ec0;
+      height: 42px;
+      padding: 0 10px;
+      gap: 8px;
+      max-width: 240px;
+    }
+
+    .pt-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .pt-tag {
+      font-size: 0.92rem;
+      color: #9ad4f5;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      html,
+      body {
+        overflow: auto;
+        height: auto;
+      }
+
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+
+      .canvas-wrapper {
+        height: auto;
+        aspect-ratio: 720 / 540;
+      }
+
+      .shop-column {
+        height: 320px;
+      }
+
+      #personalize-tower-screen {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+      }
+
+      .pt-panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        height: auto;
+        overflow: visible;
+      }
+
+      .pt-right {
+        border-left: none;
+        border-top: 3px solid #1b5c96;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-hud">
+      <h1 class="brand-title">NEON GRID: TOWER DEFENSE (REMASTERED)</h1>
+      <div class="stats-bar">
+        <div class="stat-pill">CREDITS: <span id="hud-credits">250</span></div>
+        <div class="stat-pill">POINTS: <span id="hud-points">0</span></div>
+        <div class="stat-pill">CORE HP: <span id="hud-hp">100</span></div>
+        <div class="stat-pill">WAVE: <span id="hud-wave">1</span></div>
+      </div>
+      <div class="hud-actions">
+        <button type="button" id="open-settings-btn">Settings</button>
+        <button type="button" id="open-credits-btn">Credits</button>
+        <button type="button" id="save-now-btn" class="btn-accent">Save</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <div class="board-column">
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="720" height="540"></canvas>
+
+          <div id="start-overlay" class="menu-overlay-card">
+            <h2>NEON GRID REMASTERED</h2>
+            <p>
+              Defend the core on the 720x540 grid against standard and boss waves.
+              Pick from 51 towers or create your own in the custom tower workshop.
+            </p>
+            <div class="menu-buttons">
+              <button type="button" id="play-btn" class="btn-primary">Play Battle</button>
+              <button type="button" id="overlay-personalize-btn" class="btn-warn">Personalize Tower!</button>
+              <button type="button" id="overlay-settings-btn">Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="bottom-bar-left">
+            <button type="button" id="main-menu-btn">MAIN MENU</button>
+            <button type="button" id="start-wave-btn" class="btn-primary">Start Wave</button>
+            <button type="button" id="personalize-from-game-btn" class="btn-warn">Personalize Tower!</button>
+          </div>
+          <div class="bottom-bar-right">
+            <span id="status-note" class="status-note">Ready to play.</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="shop-column">
+        <div class="shop-header">
+          <h3>Tower Shop (<span id="shop-count">51</span>)</h3>
+          <button type="button" id="clear-selection-btn">Cancel</button>
+        </div>
+        <input id="shop-search" type="search" class="shop-search" placeholder="Search tower or custom..." />
+        <div id="tower-list" class="tower-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Music Volume and Save Reset) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <h3 id="settings-title">Settings</h3>
+      <div class="setting-row">
+        <label for="music-volume-slider">Music Volume: <span id="music-volume-label">70%</span></label>
+        <input id="music-volume-slider" type="range" min="0" max="100" value="70" />
+      </div>
+      <div class="setting-row">
+        <span class="status-note">Volume applies to Menu, Battle, and Boss in real time and saves to localStorage.</span>
+      </div>
+      <div class="menu-buttons">
+        <button type="button" id="reset-save-btn" class="btn-warn">Reset Progress</button>
+        <button type="button" id="close-settings-btn" class="btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credits Modal -->
+  <div id="credits-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <div class="modal-card">
+      <h3 id="credits-title">Credits</h3>
+      <p style="margin:0; color:var(--text-muted); line-height:1.5; font-size:0.9rem;">
+        <strong>Neon Grid: Tower Defense (Remastered)</strong><br />
+        Design and programming: PulseGrid Game.<br />
+        Battle and boss music: Karl Casey @ White Bat Audio - Hunter Killer.<br />
+        Menu music: fornhimmel - Ambient Cyberpunk World with Pause.
+      </p>
+      <div class="menu-buttons">
+        <button type="button" id="close-credits-btn" class="btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personalize Tower! Menu Container -->
+  <div id="personalize-tower-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pt-title">
+    <div class="pt-panel">
+      <!-- Left Column: Title + Canvas / White Box with Black Border -->
+      <div class="pt-left">
+        <h1 id="pt-title" class="pt-title">Personalize Tower!</h1>
+
+        <div class="pt-preview-box">
+          <canvas id="pt-preview-canvas" width="460" height="240"></canvas>
+          <div class="pt-texture-bar">
+            <button type="button" class="pt-chip active" data-texture="core">Core</button>
+            <button type="button" class="pt-chip" data-texture="prism">Prism</button>
+            <button type="button" class="pt-chip" data-texture="ring">Ring</button>
+            <input type="color" id="pt-color-picker" value="#00f0ff" title="Texture color" />
+          </div>
+        </div>
+
+        <div class="pt-actions">
+          <button type="button" id="pt-save-btn" class="pt-btn pt-btn-primary">Save Tower</button>
+          <button type="button" id="pt-back-btn" class="pt-btn">Back</button>
+        </div>
+      </div>
+
+      <!-- Right Column: 4 Rows Separated with ":" and Blue "custom" Boxes -->
+      <div class="pt-right">
+        <div class="pt-row">
+          <label for="pt-damage" class="pt-label">custom<br>Damage</label>
+          <span class="pt-colon">:</span>
+          <div class="pt-custom-control">
+            <input id="pt-damage" type="number" min="1" max="9999" value="25" class="pt-input" />
+            <span class="pt-tag">custom</span>
+          </div>
+        </div>
+
+        <div class="pt-row">
+          <label for="pt-range" class="pt-label">custom<br>range</label>
+          <span class="pt-colon">:</span>
+          <div class="pt-custom-control">
+            <input id="pt-range" type="number" min="20" max="600" value="140" class="pt-input" />
+            <span class="pt-tag">custom</span>
+          </div>
+        </div>
+
+        <div class="pt-row">
+          <label for="pt-name" class="pt-label">Name</label>
+          <span class="pt-colon">:</span>
+          <div class="pt-custom-control">
+            <input id="pt-name" type="text" maxlength="20" value="Custom Turret" class="pt-input" />
+            <span class="pt-tag">custom</span>
+          </div>
+        </div>
+
+        <div class="pt-row">
+          <label for="pt-cost" class="pt-label">Cost</label>
+          <span class="pt-colon">:</span>
+          <div class="pt-custom-control">
+            <input id="pt-cost" type="number" min="10" max="99999" value="150" class="pt-input" />
+            <span class="pt-tag">custom</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div
+>
+<div id="pulse-tutorial" style="display: none;">
+  <div class="pulse-caja">
+    <div class="pulse-avatar">
+      <!-- Cambia 'pulse-x.png' por el enlace o nombre de tu imagen -->
+      <img src="pulse-x.png" alt="Pulse-X">
+    </div>
+    <div class="pulse-contenido">
+      <strong id="pulse-nombre">PULSE-X</strong>
+      <p id="pulse-texto"></p>
+      <button id="pulse-btn">Siguiente ▶</button>
+    </div>
+  </div>
+</div>
+
+  <script>
+    (() => {
+      const SAVE_KEY = 'neonGridSave_v1';
+      const CUSTOM_TOWERS_KEY = 'neonGridCustomTowers_v1';
+      const SETTINGS_KEY = 'neonGridSettings_v1';
+
+      // 3-stage audio manager (menu, battle, boss)
+      const tracks = {
+        menu: new Audio('menu-music.mp3'),
+        battle: new Audio('battle-music.mp3'),
+        boss: new Audio('battle-music.mp3')
+      };
+
+      Object.values(tracks).forEach((audio) => {
+        audio.loop = true;
+        audio.preload = 'auto';
+      });
+
+      const savedSettings = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        } catch (_) {
+          return {};
+        }
+      })();
+
+      const gameSettings = {
+        musicVolume: typeof savedSettings.musicVolume === 'number' ? savedSettings.musicVolume : 0.7
+      };
+
+      let currentMusicStage = null;
+
+      function applyMusicVolume() {
+        const vol = Math.max(0, Math.min(1, gameSettings.musicVolume));
+        Object.values(tracks).forEach((audio) => {
+          audio.volume = vol;
+        });
+      }
+
+      function playMusicStage(stage) {
+        if (!tracks[stage]) return;
+        applyMusicVolume();
+
+        if (currentMusicStage === stage && !tracks[stage].paused) {
+          return;
+        }
+
+        Object.entries(tracks).forEach(([key, audio]) => {
+          if (key !== stage) {
+            audio.pause();
+          }
+        });
+
+        currentMusicStage = stage;
+        const targetAudio = tracks[stage];
+        if (targetAudio.currentTime > 0 && stage === 'boss') {
+          targetAudio.currentTime = 0;
+        }
+        const promise = targetAudio.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => {
+            // Browser awaits user interaction before playing audio
+          });
+        }
+      }
+
+      applyMusicVolume();
+
+      // Generate 51 base towers for the shop
+      const TEXTURES = ['core', 'prism', 'ring'];
+      const NEON_COLORS = ['#00f0ff', '#38bdf8', '#2ee59d', '#a855f7', '#ffbe3b', '#ff4d6d'];
+      const PREFIXES = [
+        'Pulse', 'Prism', 'Vortex', 'Rail', 'Nova', 'Ion', 'Arc', 'Flux', 'Aegis', 'Helios',
+        'Titan', 'Quasar', 'Volt', 'Cipher', 'Omega', 'Vector', 'Chrono', 'Laser'
+      ];
+      const SUFFIXES = ['MK-I', 'MK-II', 'Core', 'Node', 'Cannon', 'Beam', 'Matrix', 'Spark'];
+
+      const baseTowers = Array.from({ length: 51 }, (_, idx) => {
+        const num = idx + 1;
+        const prefix = PREFIXES[idx % PREFIXES.length];
+        const suffix = SUFFIXES[Math.floor(idx / PREFIXES.length) % SUFFIXES.length];
+        return {
+          id: `tower_${num}`,
+          name: `${prefix} ${suffix} #${num}`,
+          damage: 14 + idx * 5,
+          range: 115 + (idx % 9) * 14,
+          cost: 60 + idx * 25,
+          cooldown: Math.max(0.22, 0.85 - (idx % 12) * 0.045),
+          texture: TEXTURES[idx % TEXTURES.length],
+          color: NEON_COLORS[idx % NEON_COLORS.length],
+          isCustom: false
+        };
+      });
+
+      let customTowers = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CUSTOM_TOWERS_KEY) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) {
+          return [];
+        }
+      })();
+
+      function getAllTowers() {
+        return [
+          ...customTowers.map((t) => ({
+            ...t,
+            cooldown: typeof t.cooldown === 'number' ? t.cooldown : 0.45,
+            isCustom: true
+          })),
+          ...baseTowers
+        ];
+      }
+
+      // Game state (720x540 board)
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const WAYPOINTS = [
+        { x: 0, y: 120 },
+        { x: 210, y: 120 },
+        { x: 210, y: 390 },
+        { x: 430, y: 390 },
+        { x: 430, y: 160 },
+        { x: 580, y: 160 },
+        { x: 580, y: 440 },
+        { x: 720, y: 440 }
+      ];
+
+      const savedGame = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        } catch (_) {
+          return null;
+        }
+      })();
+
+      const gameState = {
+        mode: 'menu', // 'menu' | 'battle' | 'personalize'
+        credits: savedGame && typeof savedGame.credits === 'number' ? savedGame.credits : 250,
+        points: savedGame && typeof savedGame.points === 'number' ? savedGame.points : 0,
+        coreHp: savedGame && typeof savedGame.coreHp === 'number' ? savedGame.coreHp : 100,
+        wave: savedGame && typeof savedGame.wave === 'number' ? savedGame.wave : 1,
+        waveActive: false,
+        selectedTowerId: null,
+        placedTowers: Array.isArray(savedGame && savedGame.placedTowers) ? savedGame.placedTowers : [],
+        enemies: [],
+        projectiles: [],
+        spawnQueue: [],
+        spawnTimer: 0,
+        hoverPos: null
+      };
+
+      function persistGameState() {
+        try {
+          localStorage.setItem(
+            SAVE_KEY,
+            JSON.stringify({
+              credits: gameState.credits,
+              points: gameState.points,
+              coreHp: gameState.coreHp,
+              wave: gameState.wave,
+              placedTowers: gameState.placedTowers
+            })
+          );
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings));
+        } catch (_) {
+          // Ignore storage errors when restricted
+        }
+      }
+
+      // HUD and shop DOM elements
+      const hudCredits = document.getElementById('hud-credits');
+      const hudPoints = document.getElementById('hud-points');
+      const hudHp = document.getElementById('hud-hp');
+      const hudWave = document.getElementById('hud-wave');
+      const shopCount = document.getElementById('shop-count');
+      const towerListEl = document.getElementById('tower-list');
+      const shopSearchInput = document.getElementById('shop-search');
+      const statusNote = document.getElementById('status-note');
+      const startOverlay = document.getElementById('start-overlay');
+
+      function updateHud() {
+        hudCredits.textContent = String(gameState.credits);
+        hudPoints.textContent = String(gameState.points);
+        hudHp.textContent = String(gameState.coreHp);
+        hudWave.textContent = String(gameState.wave);
+      }
+
+      function renderTowerShop() {
+        const query = (shopSearchInput.value || '').trim().toLowerCase();
+        const allTowers = getAllTowers();
+        shopCount.textContent = String(allTowers.length);
+
+        const filtered = query
+          ? allTowers.filter((t) => t.name.toLowerCase().includes(query))
+          : allTowers;
+
+        towerListEl.innerHTML = '';
+        filtered.forEach((tower) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tower-item${gameState.selectedTowerId === tower.id ? ' selected' : ''}`;
+          const badge = tower.isCustom ? 'CUSTOM' : 'BASE';
+          btn.innerHTML = `
+            <div class="tower-meta">
+              <div class="tower-name">[${badge}] ${escapeHtml(tower.name)}</div>
+              <div class="tower-stats">DMG ${tower.damage} · RNG ${tower.range}</div>
+            </div>
+            <div class="tower-cost-badge">${tower.cost} CR</div>
+          `;
+          btn.addEventListener('click', () => {
+            gameState.selectedTowerId = gameState.selectedTowerId === tower.id ? null : tower.id;
+            statusNote.textContent = gameState.selectedTowerId
+              ? `Selected: ${tower.name} (${tower.cost} CR). Click the board to place.`
+              : 'Selection cleared.';
+            renderTowerShop();
+          });
+          towerListEl.appendChild(btn);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getSelectedTower() {
+        return getAllTowers().find((t) => t.id === gameState.selectedTowerId) || null;
+      }
+
+      // Standard and boss waves (every 5 waves)
+      function isBossWave(waveNum) {
+        return waveNum % 5 === 0;
+      }
+
+      function startWave() {
+        if (gameState.waveActive) {
+          statusNote.textContent = 'Wave already in progress.';
+          return;
+        }
+        gameState.mode = 'battle';
+        startOverlay.classList.add('hidden');
+        gameState.waveActive = true;
+
+        const boss = isBossWave(gameState.wave);
+        const count = boss ? 1 + Math.floor(gameState.wave / 5) : 6 + gameState.wave * 2;
+        gameState.spawnQueue = [];
+
+        for (let i = 0; i < count; i++) {
+          const isBigBoss = boss && i === count - 1;
+          gameState.spawnQueue.push({
+            maxHp: isBigBoss ? 420 + gameState.wave * 95 : 45 + gameState.wave * 22,
+            speed: isBigBoss ? 44 : 62 + Math.min(45, gameState.wave * 2),
+            reward: isBigBoss ? 120 + gameState.wave * 15 : 18 + gameState.wave * 4,
+            points: isBigBoss ? 250 : 35,
+            radius: isBigBoss ? 22 : 12,
+            isBoss: isBigBoss
+          });
+        }
+        gameState.spawnTimer = 0.2;
+
+        if (boss) {
+          playMusicStage('boss');
+          statusNote.textContent = `BOSS WAVE ${gameState.wave}!`;
+        } else {
+          playMusicStage('battle');
+          statusNote.textContent = `Wave ${gameState.wave} started.`;
+        }
+      }
+
+      function enterBattleFromMenu() {
+        gameState.mode = 'battle';
+        startOverlay.classList.add('hidden');
+        playMusicStage(isBossWave(gameState.wave) ? 'boss' : 'battle');
+        statusNote.textContent = 'Battle mode ready. Place towers or start a wave.';
+      }
+
+      function returnToMainMenu() {
+        gameState.mode = 'menu';
+        gameState.selectedTowerId = null;
+        startOverlay.classList.remove('hidden');
+        renderTowerShop();
+        persistGameState();
+        playMusicStage('menu');
+        statusNote.textContent = 'Main menu.';
+      }
+
+      // Tower placement on the 720x540 board
+      function distanceToSegment(px, py, ax, ay, bx, by) {
+        const abx = bx - ax;
+        const aby = by - ay;
+        const lenSq = abx * abx + aby * aby || 1;
+        const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+        const projX = ax + t * abx;
+        const projY = ay + t * aby;
+        return Math.hypot(px - projX, py - projY);
+      }
+
+      function isOnPath(x, y) {
+        for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+          const a = WAYPOINTS[i];
+          const b = WAYPOINTS[i + 1];
+          if (distanceToSegment(x, y, a.x, a.y, b.x, b.y) < 34) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        gameState.hoverPos = {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        gameState.hoverPos = null;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        if (gameState.mode !== 'battle') return;
+        const tower = getSelectedTower();
+        if (!tower) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
+
+        if (isOnPath(x, y)) {
+          statusNote.textContent = 'Cannot place towers directly on the path.';
+          return;
+        }
+
+        const tooClose = gameState.placedTowers.some((pt) => Math.hypot(pt.x - x, pt.y - y) < 32);
+        if (tooClose) {
+          statusNote.textContent = 'Too close to another tower.';
+          return;
+        }
+
+        if (gameState.credits < tower.cost) {
+          statusNote.textContent = `Not enough credits for ${tower.name}.`;
+          return;
+        }
+
+        gameState.credits -= tower.cost;
+        gameState.placedTowers.push({
+          x,
+          y,
+          name: tower.name,
+          damage: tower.damage,
+          range: tower.range,
+          cooldown: tower.cooldown || 0.45,
+          timer: 0,
+          texture: tower.texture || 'core',
+          color: tower.color || '#00f0ff',
+          angle: 0
+        });
+
+        updateHud();
+        persistGameState();
+        statusNote.textContent = `Placed ${tower.name}.`;
+      });
+
+      // Main game loop
+      let lastTime = performance.now();
+
+      function stepGame(dt) {
+        if (gameState.mode !== 'battle') return;
+
+        // Enemy spawning
+        if (gameState.spawnQueue.length > 0) {
+          gameState.spawnTimer -= dt;
+          if (gameState.spawnTimer <= 0) {
+            const blueprint = gameState.spawnQueue.shift();
+            const start = WAYPOINTS[0];
+            gameState.enemies.push({
+              x: start.x,
+              y: start.y,
+              waypointIdx: 1,
+              hp: blueprint.maxHp,
+              maxHp: blueprint.maxHp,
+              speed: blueprint.speed,
+              reward: blueprint.reward,
+              points: blueprint.points,
+              radius: blueprint.radius,
+              isBoss: blueprint.isBoss
+            });
+            gameState.spawnTimer = blueprint.isBoss ? 1.4 : 0.75;
+          }
+        }
+
+        // Enemy movement
+        for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+          const enemy = gameState.enemies[i];
+          const target = WAYPOINTS[enemy.waypointIdx];
+          if (!target) {
+            gameState.coreHp = Math.max(0, gameState.coreHp - (enemy.isBoss ? 30 : 10));
+            gameState.enemies.splice(i, 1);
+            updateHud();
+            if (gameState.coreHp <= 0) {
+              statusNote.textContent = 'Core destroyed! Resetting run...';
+              gameState.coreHp = 100;
+              gameState.credits = 250;
+              gameState.points = 0;
+              gameState.wave = 1;
+              gameState.placedTowers = [];
+              gameState.enemies = [];
+              gameState.projectiles = [];
+              gameState.spawnQueue = [];
+              gameState.waveActive = false;
+              persistGameState();
+              updateHud();
+            }
+            continue;
+          }
+
+          const dx = target.x - enemy.x;
+          const dy = target.y - enemy.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const step = enemy.speed * dt;
+          if (dist <= step) {
+            enemy.x = target.x;
+            enemy.y = target.y;
+            enemy.waypointIdx += 1;
+          } else {
+            enemy.x += (dx / dist) * step;
+            enemy.y += (dy / dist) * step;
+          }
+        }
+
+        // Tower targeting and firing
+        gameState.placedTowers.forEach((tower) => {
+          tower.timer = Math.max(0, tower.timer - dt);
+          if (tower.timer > 0) return;
+
+          const target = gameState.enemies.find(
+            (enemy) => Math.hypot(enemy.x - tower.x, enemy.y - tower.y) <= tower.range
+          );
+          if (!target) return;
+
+          tower.angle = Math.atan2(target.y - tower.y, target.x - tower.x);
+          tower.timer = tower.cooldown;
+          gameState.projectiles.push({
+            x: tower.x,
+            y: tower.y,
+            tx: target.x,
+            ty: target.y,
+            target,
+            speed: 360,
+            damage: tower.damage,
+            color: tower.color
+          });
+        });
+
+        // Projectiles
+        for (let i = gameState.projectiles.length - 1; i >= 0; i--) {
+          const proj = gameState.projectiles[i];
+          const destX = proj.target && proj.target.hp > 0 ? proj.target.x : proj.tx;
+          const destY = proj.target && proj.target.hp > 0 ? proj.target.y : proj.ty;
+          const dx = destX - proj.x;
+          const dy = destY - proj.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const step = proj.speed * dt;
+
+          if (dist <= step) {
+            if (proj.target && proj.target.hp > 0) {
+              proj.target.hp -= proj.damage;
+              if (proj.target.hp <= 0) {
+                const idx = gameState.enemies.indexOf(proj.target);
+                if (idx !== -1) {
+                  gameState.credits += proj.target.reward;
+                  gameState.points += proj.target.points;
+                  gameState.enemies.splice(idx, 1);
+                  updateHud();
+                }
+              }
+            }
+            gameState.projectiles.splice(i, 1);
+          } else {
+            proj.x += (dx / dist) * step;
+            proj.y += (dy / dist) * step;
+          }
+        }
+
+        // Wave completion
+        if (gameState.waveActive && gameState.spawnQueue.length === 0 && gameState.enemies.length === 0) {
+          gameState.waveActive = false;
+          gameState.wave += 1;
+          gameState.credits += 40;
+          updateHud();
+          persistGameState();
+          playMusicStage(isBossWave(gameState.wave) ? 'boss' : 'battle');
+          statusNote.textContent = `Wave cleared! Ready for wave ${gameState.wave}.`;
+        }
+      }
+
+      function drawTowerShape(context, x, y, radius, texture, color, angle) {
+        context.save();
+        context.translate(x, y);
+        context.fillStyle = color;
+        context.strokeStyle = '#070e24';
+        context.lineWidth = 2;
+
+        if (texture === 'prism') {
+          context.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = Math.cos(a) * radius;
+            const py = Math.sin(a) * radius;
+            if (i === 0) context.moveTo(px, py);
+            else context.lineTo(px, py);
+          }
+          context.closePath();
+          context.fill();
+          context.stroke();
+        } else if (texture === 'ring') {
+          context.beginPath();
+          context.arc(0, 0, radius, 0, Math.PI * 2);
+          context.fill();
+          context.stroke();
+          context.fillStyle = '#070e24';
+          context.beginPath();
+          context.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+          context.fill();
+        } else {
+          context.fillRect(-radius * 0.85, -radius * 0.85, radius * 1.7, radius * 1.7);
+          context.strokeRect(-radius * 0.85, -radius * 0.85, radius * 1.7, radius * 1.7);
+        }
+
+        context.rotate(angle || 0);
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, -3, radius * 0.95, 6);
+        context.restore();
+      }
+
+      function drawBoard() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background neon grid
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= canvas.width; gx += 36) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, canvas.height);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy <= canvas.height; gy += 36) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(canvas.width, gy);
+          ctx.stroke();
+        }
+
+        // Main path
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#182b63';
+        ctx.lineWidth = 42;
+        ctx.beginPath();
+        WAYPOINTS.forEach((wp, idx) => {
+          if (idx === 0) ctx.moveTo(wp.x, wp.y);
+          else ctx.lineTo(wp.x, wp.y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Placement preview
+        const selected = getSelectedTower();
+        if (gameState.mode === 'battle' && selected && gameState.hoverPos) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+          ctx.beginPath();
+          ctx.arc(gameState.hoverPos.x, gameState.hoverPos.y, selected.range, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          drawTowerShape(
+            ctx,
+            gameState.hoverPos.x,
+            gameState.hoverPos.y,
+            15,
+            selected.texture || 'core',
+            selected.color || '#00f0ff',
+            0
+          );
+        }
+
+        // Placed towers
+        gameState.placedTowers.forEach((t) => {
+          drawTowerShape(ctx, t.x, t.y, 15, t.texture, t.color, t.angle);
+        });
+
+        // Enemies
+        gameState.enemies.forEach((enemy) => {
+          ctx.save();
+          ctx.fillStyle = enemy.isBoss ? '#ff4d6d' : '#ffbe3b';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = enemy.isBoss ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Health bar
+          const bw = enemy.radius * 2;
+          const ratio = Math.max(0, enemy.hp / enemy.maxHp);
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(enemy.x - bw / 2, enemy.y - enemy.radius - 9, bw, 4);
+          ctx.fillStyle = '#2ee59d';
+          ctx.fillRect(enemy.x - bw / 2, enemy.y - enemy.radius - 9, bw * ratio, 4);
+          ctx.restore();
+        });
+
+        // Projectiles
+        gameState.projectiles.forEach((proj) => {
+          ctx.save();
+          ctx.fillStyle = proj.color || '#00f0ff';
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        stepGame(dt);
+        drawBoard();
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settings-modal');
+      const volumeSlider = document.getElementById('music-volume-slider');
+      const volumeLabel = document.getElementById('music-volume-label');
+
+      function syncVolumeUI() {
+        const pct = Math.round(gameSettings.musicVolume * 100);
+        volumeSlider.value = String(pct);
+        volumeLabel.textContent = `${pct}%`;
+      }
+
+      function openSettings() {
+        syncVolumeUI();
+        settingsModal.classList.remove('hidden');
+      }
+
+      volumeSlider.addEventListener('input', () => {
+        const pct = Number(volumeSlider.value) || 0;
+        gameSettings.musicVolume = pct / 100;
+        volumeLabel.textContent = `${pct}%`;
+        applyMusicVolume();
+        persistGameState();
+      });
+
+      document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+      document.getElementById('overlay-settings-btn').addEventListener('click', openSettings);
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('reset-save-btn').addEventListener('click', () => {
+        gameState.credits = 250;
+        gameState.points = 0;
+        gameState.coreHp = 100;
+        gameState.wave = 1;
+        gameState.placedTowers = [];
+        gameState.enemies = [];
+        gameState.projectiles = [];
+        gameState.spawnQueue = [];
+        gameState.waveActive = false;
+        persistGameState();
+        updateHud();
+        statusNote.textContent = 'Progress reset.';
+      });
+
+      // Credits Modal
+      const creditsModal = document.getElementById('credits-modal');
+      document.getElementById('open-credits-btn').addEventListener('click', () => {
+        creditsModal.classList.remove('hidden');
+      });
+      document.getElementById('close-credits-btn').addEventListener('click', () => {
+        creditsModal.classList.add('hidden');
+      });
+
+      // Main battle and menu buttons
+      document.getElementById('play-btn').addEventListener('click', enterBattleFromMenu);
+      document.getElementById('start-wave-btn').addEventListener('click', startWave);
+      document.getElementById('main-menu-btn').addEventListener('click', returnToMainMenu);
+      document.getElementById('save-now-btn').addEventListener('click', () => {
+        persistGameState();
+        statusNote.textContent = 'Progress saved to localStorage.';
+      });
+      document.getElementById('clear-selection-btn').addEventListener('click', () => {
+        gameState.selectedTowerId = null;
+        renderTowerShop();
+        statusNote.textContent = 'Selection cleared.';
+      });
+      shopSearchInput.addEventListener('input', renderTowerShop);
+
+      // Personalize Tower! menu logic
+      const ptScreen = document.getElementById('personalize-tower-screen');
+      const ptCanvas = document.getElementById('pt-preview-canvas');
+      const ptCtx = ptCanvas.getContext('2d');
+
+      const ptDamageInput = document.getElementById('pt-damage');
+      const ptRangeInput = document.getElementById('pt-range');
+      const ptNameInput = document.getElementById('pt-name');
+      const ptCostInput = document.getElementById('pt-cost');
+      const ptColorPicker = document.getElementById('pt-color-picker');
+      const ptChips = Array.from(document.querySelectorAll('.pt-chip'));
+      const ptSaveBtn = document.getElementById('pt-save-btn');
+      const ptBackBtn = document.getElementById('pt-back-btn');
+
+      let selectedTexture = 'core';
+
+      function drawPreview() {
+        ptCtx.clearRect(0, 0, ptCanvas.width, ptCanvas.height);
+
+        const cx = ptCanvas.width / 2;
+        const cy = ptCanvas.height / 2;
+        const color = ptColorPicker.value || '#00f0ff';
+        const rangeVal = Math.max(20, Math.min(105, Number(ptRangeInput.value) || 80));
+
+        ptCtx.save();
+        ptCtx.strokeStyle = 'rgba(13, 27, 76, 0.22)';
+        ptCtx.setLineDash([6, 6]);
+        ptCtx.beginPath();
+        ptCtx.arc(cx, cy, rangeVal, 0, Math.PI * 2);
+        ptCtx.stroke();
+        ptCtx.restore();
+
+        ptCtx.save();
+        ptCtx.translate(cx, cy);
+        ptCtx.fillStyle = color;
+        ptCtx.strokeStyle = '#0d1b4c';
+        ptCtx.lineWidth = 3;
+
+        if (selectedTexture === 'prism') {
+          ptCtx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i;
+            const x = Math.cos(angle) * 34;
+            const y = Math.sin(angle) * 34;
+            if (i === 0) ptCtx.moveTo(x, y);
+            else ptCtx.lineTo(x, y);
+          }
+          ptCtx.closePath();
+          ptCtx.fill();
+          ptCtx.stroke();
+        } else if (selectedTexture === 'ring') {
+          ptCtx.beginPath();
+          ptCtx.arc(0, 0, 34, 0, Math.PI * 2);
+          ptCtx.fill();
+          ptCtx.stroke();
+
+          ptCtx.fillStyle = '#ffffff';
+          ptCtx.beginPath();
+          ptCtx.arc(0, 0, 15, 0, Math.PI * 2);
+          ptCtx.fill();
+          ptCtx.stroke();
+        } else {
+          ptCtx.fillRect(-28, -28, 56, 56);
+          ptCtx.strokeRect(-28, -28, 56, 56);
+        }
+
+        ptCtx.fillStyle = '#0d1b4c';
+        ptCtx.fillRect(10, -6, 28, 12);
+
+        ptCtx.fillStyle = '#0d1b4c';
+        ptCtx.font = 'bold 14px system-ui, sans-serif';
+        ptCtx.textAlign = 'center';
+        const labelName = (ptNameInput.value || 'Custom Turret').trim();
+        ptCtx.fillText(
+          `${labelName}  |  DMG: ${ptDamageInput.value || 0}  |  COST: ${ptCostInput.value || 0}`,
+          0,
+          86
+        );
+        ptCtx.restore();
+      }
+
+      ptChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          ptChips.forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          selectedTexture = chip.dataset.texture;
+          drawPreview();
+        });
+      });
+
+      [ptDamageInput, ptRangeInput, ptNameInput, ptCostInput, ptColorPicker].forEach((el) => {
+        el.addEventListener('input', drawPreview);
+      });
+
+      function openPersonalizeTowerMenu() {
+        // Exit active battle if currently in game
+        gameState.mode = 'personalize';
+        gameState.waveActive = false;
+        gameState.enemies = [];
+        gameState.projectiles = [];
+        gameState.spawnQueue = [];
+        gameState.selectedTowerId = null;
+        startOverlay.classList.add('hidden');
+        ptScreen.classList.remove('hidden');
+        drawPreview();
+        statusNote.textContent = 'Exited battle into Personalize Tower! workshop.';
+      }
+
+      window.openPersonalizeTowerMenu = openPersonalizeTowerMenu;
+
+      document.getElementById('overlay-personalize-btn').addEventListener('click', openPersonalizeTowerMenu);
+      document.getElementById('personalize-from-game-btn').addEventListener('click', openPersonalizeTowerMenu);
+
+      ptSaveBtn.addEventListener('click', () => {
+        const tower = {
+          id: `custom_${Date.now()}`,
+          name: (ptNameInput.value || 'Custom Turret').trim().slice(0, 20),
+          damage: Math.max(1, Number(ptDamageInput.value) || 25),
+          range: Math.max(20, Number(ptRangeInput.value) || 140),
+          cost: Math.max(10, Number(ptCostInput.value) || 150),
+          texture: selectedTexture,
+          color: ptColorPicker.value || '#00f0ff'
+        };
+
+        customTowers.push(tower);
+        localStorage.setItem(CUSTOM_TOWERS_KEY, JSON.stringify(customTowers));
+        gameState.selectedTowerId = tower.id;
+        ptScreen.classList.add('hidden');
+        renderTowerShop();
+        returnToMainMenu();
+        statusNote.textContent = `Tower "${tower.name}" saved and added to shop.`;
+      });
+
+      ptBackBtn.addEventListener('click', () => {
+        ptScreen.classList.add('hidden');
+        returnToMainMenu();
+      });
+
+      // Initialization
+      updateHud();
+      renderTowerShop();
+      drawPreview();
+    })();
+  const dialogosPulse = [
+  "¡Hola! Soy Pulse-X, tu guía en el sistema... aunque si prefieres algo más formal, también puedes llamarme Pulse-Elegant.",
+  "Tu misión es proteger el núcleo central evitando que los virus lleguen al final de la cuadrícula.",
+  "Selecciona una torreta en la tienda inferior y haz clic en el mapa para desplegar tus defensas. ¡Buena suerte!"
+];
+
+let pasoActual = 0;
+
+function iniciarTutorialPulse() {
+  // Verifica si el jugador ya vio el tutorial antes
+  if (localStorage.getItem("pulseTutorialVisto") === "falsef") return;
+
+  const contenedor = document.getElementById("pulse-tutorial");
+  const texto = document.getElementById("pulse-texto");
+  const boton = document.getElementById("pulse-btn");
+
+  contenedor.style.display = "block";
+  texto.textContent = dialogosPulse[0];
+
+  boton.onclick = () => {
+    pasoActual++;
+    if (pasoActual < dialogosPulse.length) {
+      texto.textContent = dialogosPulse[pasoActual];
+      if (pasoActual === dialogosPulse.length - 1) {
+        boton.textContent = "¡Entendido!";
+      }
+    } else {
+      contenedor.style.display = "none";
+      localStorage.setItem("pulseTutorialVisto", "true"); // Guarda que ya lo vio
+    }
+  };
+}
+
+// Se ejecuta automáticamente al cargar la página
+window.addEventListener("DOMContentLoaded", iniciarTutorialPulse);
+
+  </script>
+</body>
+</html>

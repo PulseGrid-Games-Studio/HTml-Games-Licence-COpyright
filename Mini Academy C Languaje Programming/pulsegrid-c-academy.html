@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseGrid C Academy — Curso Interactivo de C desde JavaScript</title>
+  <style>
+    :root {
+      --bg-canvas: #07090d;
+      --bg-panel: #0d121c;
+      --bg-elevated: #111827;
+      --border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --neon-blue: #38bdf8;
+      --phosphor-green: #10b981;
+      --error-red: #fb7185;
+      --warn-amber: #fbbf24;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #090c12;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .progress-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-meta strong { color: var(--phosphor-green); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lang-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .lang-select {
+      border: 1px solid #334155;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select:focus-visible { border-color: var(--neon-blue); }
+    .btn {
+      border: 1px solid #334155;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: #475569; }
+    .btn-green {
+      background: var(--phosphor-green);
+      border-color: var(--phosphor-green);
+      color: #03150e;
+    }
+    .btn-green:hover { background: #34d399; }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+    .lesson-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .lesson-tab {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .lesson-tab.active {
+      border-color: var(--neon-blue);
+      background: #0f1b2d;
+      color: #f8fafc;
+    }
+    .lesson-tab.done { border-color: rgba(16,185,129,0.45); }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .workspace { grid-template-columns: 46% 54%; align-items: start; }
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-body { padding: 16px; }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 720px) { .comp-grid { grid-template-columns: 1fr; } }
+    .comp-col { padding: 12px 14px; }
+    .comp-col + .comp-col { border-left: 1px solid var(--border); }
+    pre.code-block {
+      margin: 6px 0 0;
+      padding: 10px;
+      border-radius: 6px;
+      background: #06080c;
+      border: 1px solid #172030;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .editor-wrap {
+      display: flex;
+      height: 300px;
+      background: #06080c;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .gutter {
+      width: 46px;
+      padding: 12px 8px;
+      text-align: right;
+      color: #64748b;
+      background: #0a0e15;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+    }
+    textarea#editor {
+      flex: 1;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: #f1f5f9;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .terminal {
+      background: #040609;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      min-height: 220px;
+    }
+    .err-box {
+      border: 1px solid rgba(251,113,133,0.35);
+      background: rgba(136,19,55,0.2);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .ok-box {
+      border: 1px solid rgba(16,185,129,0.35);
+      background: rgba(6,78,59,0.25);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-family: var(--font-sans);
+    }
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(56,189,248,0.35);
+      background: rgba(14,116,144,0.15);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #bae6fd;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">PulseGrid C Academy</div>
+    <div class="progress-meta" id="progressSummary">0 / 6 lecciones · <strong>0 XP</strong></div>
+    <div class="header-actions">
+      <div class="lang-wrap">
+        <label class="lang-label" for="langSelect" id="langLabel">Idioma:</label>
+        <select class="lang-select" id="langSelect" aria-label="Language selector">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+        </select>
+      </div>
+      <button class="btn" id="resetProgressBtn">Reiniciar progreso</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="lesson-bar" id="lessonBar"></div>
+    <div class="workspace">
+      <section>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div id="lessonSubtitle" style="font-size:0.75rem;color:var(--neon-blue);font-weight:600;"></div>
+              <h1 id="lessonTitle" style="margin:2px 0 0;font-size:1.25rem;"></h1>
+            </div>
+            <div id="lessonXp" style="font-size:0.8rem;color:var(--phosphor-green);font-weight:600;"></div>
+          </div>
+          <div class="card-body">
+            <p id="lessonDesc" style="margin-top:0;font-size:0.9rem;color:#cbd5e1;"></p>
+            <ul id="lessonPoints" style="padding-left:18px;margin:0;font-size:0.84rem;color:#94a3b8;"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong id="compTitle" style="font-size:0.88rem;">Comparador JavaScript vs. C</strong>
+          </div>
+          <div class="comp-grid">
+            <div class="comp-col">
+              <div style="font-size:0.75rem;color:var(--warn-amber);font-weight:600;">JavaScript</div>
+              <pre class="code-block" id="jsCode"></pre>
+            </div>
+            <div class="comp-col">
+              <div id="cColLabel" style="font-size:0.75rem;color:var(--neon-blue);font-weight:600;">Lenguaje C</div>
+              <pre class="code-block" id="cCode"></pre>
+            </div>
+          </div>
+          <div class="card-body" id="diffList" style="font-size:0.8rem;color:#cbd5e1;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong id="challengeTitle" style="font-size:0.88rem;"></strong>
+            <span id="challengeStatus" style="font-size:0.78rem;color:var(--text-muted);">Pendiente</span>
+          </div>
+          <div class="card-body">
+            <p id="challengePrompt" style="margin:0 0 10px;font-size:0.86rem;white-space:pre-line;color:#cbd5e1;"></p>
+            <div id="expectedOutLabel" style="font-size:0.76rem;color:var(--text-muted);">Salida esperada en consola:</div>
+            <pre class="code-block" id="expectedOut" style="color:var(--phosphor-green);"></pre>
+            <div id="hintBox" class="hint-box" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <div class="card-head">
+            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-blue);">main.c</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" id="hintBtn">Ver pista</button>
+              <button class="btn" id="resetCodeBtn">Reiniciar</button>
+              <button class="btn btn-green" id="runBtn">Compilar y Ejecutar (GCC)</button>
+            </div>
+          </div>
+          <div class="editor-wrap">
+            <div class="gutter" id="gutter">1</div>
+            <textarea id="editor" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong id="terminalTitle" style="font-size:0.84rem;">Consola Linux Simulada</strong>
+            <span id="gccBadge" style="font-size:0.76rem;color:var(--text-muted);">Listo</span>
+          </div>
+          <div class="terminal" id="terminal">
+            <div style="color:#64748b;">dev@pulsegrid:~/c-lab$ gcc main.c -o app && ./app</div>
+            <div style="margin-top:8px;color:#94a3b8;">Pulsa "Compilar y Ejecutar (GCC)" para ver el resultado.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const UI_STRINGS = {
+      es: {
+        pageTitle: "PulseGrid C Academy — Curso Interactivo de C desde JavaScript",
+        langLabel: "Idioma:",
+        lessonsWord: "lecciones",
+        lessonPrefix: "Lección 0",
+        resetProgress: "Reiniciar progreso",
+        compTitle: "Comparador JavaScript vs. C",
+        cColLabel: "Lenguaje C",
+        statusDone: "Completada",
+        statusPending: "Pendiente",
+        expectedOutLabel: "Salida esperada en consola:",
+        hintPrefix: "Pista: ",
+        hintBtnShow: "Ver pista",
+        hintBtnHide: "Ocultar pista",
+        resetCodeBtn: "Reiniciar",
+        runBtn: "Compilar y Ejecutar (GCC)",
+        terminalTitle: "Consola Linux Simulada",
+        gccReady: "Listo",
+        gccError: "Error de compilación GCC",
+        gccOk: "Compilación exitosa",
+        terminalIdle: 'Pulsa "Compilar y Ejecutar (GCC)" para ver el resultado.',
+        howToFix: "Cómo corregirlo: ",
+        noOutput: "(sin salida)",
+        challengePassed: (xp) => `Reto completado (+${xp} XP).`,
+        challengeMismatch: "Compiló bien, pero la salida aún no coincide con el reto esperado.",
+        errors: {
+          consoleLog: "En C no existe console.log(). Usa printf(\"texto\\n\"); en su lugar.",
+          letVar: "En C no existe let ni var. Usa tipos estrictos como int, float o char.",
+          tripleEq: "En C no existe === ni !==. Usa == para comparar igualdad.",
+          braces: "Tienes llaves { } sin cerrar o desbalanceadas. Revisa que cada '{' tenga su '}'.",
+          stdio: "Falta incluir #include <stdio.h> en la primera línea del archivo.",
+          mainMissing: "Todo programa en C necesita una función int main() { ... }.",
+          semicolon: (line) => `Olvidaste el punto y coma (;) al final de la línea ${line}.`,
+          syntaxFallback: "Revisa la sintaxis de tu código C."
+        }
+      },
+      en: {
+        pageTitle: "PulseGrid C Academy — Interactive C Course from JavaScript",
+        langLabel: "Language:",
+        lessonsWord: "lessons",
+        lessonPrefix: "Lesson 0",
+        resetProgress: "Reset progress",
+        compTitle: "JavaScript vs. C Comparator",
+        cColLabel: "C Language",
+        statusDone: "Completed",
+        statusPending: "Pending",
+        expectedOutLabel: "Expected console output:",
+        hintPrefix: "Hint: ",
+        hintBtnShow: "Show hint",
+        hintBtnHide: "Hide hint",
+        resetCodeBtn: "Reset",
+        runBtn: "Compile & Run (GCC)",
+        terminalTitle: "Simulated Linux Console",
+        gccReady: "Ready",
+        gccError: "GCC Compilation Error",
+        gccOk: "Compilation successful",
+        terminalIdle: 'Click "Compile & Run (GCC)" to see the output.',
+        howToFix: "How to fix: ",
+        noOutput: "(no output)",
+        challengePassed: (xp) => `Challenge completed (+${xp} XP).`,
+        challengeMismatch: "Compiled cleanly, but the output does not match the expected challenge result yet.",
+        errors: {
+          consoleLog: "console.log() does not exist in C. Use printf(\"text\\n\"); instead.",
+          letVar: "let and var do not exist in C. Use strict types like int, float, or char.",
+          tripleEq: "=== and !== do not exist in C. Use == to compare equality.",
+          braces: "You have unclosed or unbalanced { } braces. Make sure every '{' has a matching '}'.",
+          stdio: "Missing #include <stdio.h> at the top of the file.",
+          mainMissing: "Every C program requires an int main() { ... } function.",
+          semicolon: (line) => `You forgot a semicolon (;) at the end of line ${line}.`,
+          syntaxFallback: "Check your C syntax."
+        }
+      },
+      pt: {
+        pageTitle: "PulseGrid C Academy — Curso Interativo de C a partir de JavaScript",
+        langLabel: "Idioma:",
+        lessonsWord: "lições",
+        lessonPrefix: "Lição 0",
+        resetProgress: "Reiniciar progresso",
+        compTitle: "Comparador JavaScript vs. C",
+        cColLabel: "Linguagem C",
+        statusDone: "Concluída",
+        statusPending: "Pendente",
+        expectedOutLabel: "Saída esperada no console:",
+        hintPrefix: "Dica: ",
+        hintBtnShow: "Ver dica",
+        hintBtnHide: "Ocultar dica",
+        resetCodeBtn: "Reiniciar",
+        runBtn: "Compilar e Executar (GCC)",
+        terminalTitle: "Console Linux Simulado",
+        gccReady: "Pronto",
+        gccError: "Erro de compilação GCC",
+        gccOk: "Compilação bem-sucedida",
+        terminalIdle: 'Clique em "Compilar e Executar (GCC)" para ver o resultado.',
+        howToFix: "Como corrigir: ",
+        noOutput: "(sem saída)",
+        challengePassed: (xp) => `Desafio concluído (+${xp} XP).`,
+        challengeMismatch: "Compilou bem, mas a saída ainda não corresponde ao desafio esperado.",
+        errors: {
+          consoleLog: "console.log() não existe em C. Use printf(\"texto\\n\"); no lugar.",
+          letVar: "let e var não existem em C. Use tipos estritos como int, float ou char.",
+          tripleEq: "=== e !== não existem em C. Use == para comparar igualdade.",
+          braces: "Há chaves { } abertas ou desbalanceadas. Confira se cada '{' tem seu '}'.",
+          stdio: "Falta incluir #include <stdio.h> na primeira linha do arquivo.",
+          mainMissing: "Todo programa em C precisa de uma função int main() { ... }.",
+          semicolon: (line) => `Você esqueceu o ponto e vírgula (;) no final da linha ${line}.`,
+          syntaxFallback: "Revise a sintaxe do seu código C."
+        }
+      },
+      fr: {
+        pageTitle: "PulseGrid C Academy — Cours Interactif de C depuis JavaScript",
+        langLabel: "Langue :",
+        lessonsWord: "leçons",
+        lessonPrefix: "Leçon 0",
+        resetProgress: "Réinitialiser",
+        compTitle: "Comparateur JavaScript vs. C",
+        cColLabel: "Langage C",
+        statusDone: "Terminée",
+        statusPending: "En attente",
+        expectedOutLabel: "Sortie console attendue :",
+        hintPrefix: "Indice : ",
+        hintBtnShow: "Voir l'indice",
+        hintBtnHide: "Masquer l'indice",
+        resetCodeBtn: "Réinitialiser",
+        runBtn: "Compiler et Exécuter (GCC)",
+        terminalTitle: "Console Linux Simulée",
+        gccReady: "Prêt",
+        gccError: "Erreur de compilation GCC",
+        gccOk: "Compilation réussie",
+        terminalIdle: 'Cliquez sur "Compiler et Exécuter (GCC)" pour voir le résultat.',
+        howToFix: "Comment corriger : ",
+        noOutput: "(aucune sortie)",
+        challengePassed: (xp) => `Défi réussi (+${xp} XP).`,
+        challengeMismatch: "La compilation a réussi, mais la sortie ne correspond pas encore au résultat attendu.",
+        errors: {
+          consoleLog: "console.log() n'existe pas en C. Utilisez printf(\"texte\\n\"); à la place.",
+          letVar: "let et var n'existent pas en C. Utilisez des types stricts comme int, float ou char.",
+          tripleEq: "=== et !== n'existent pas en C. Utilisez == pour tester l'égalité.",
+          braces: "Vous avez des accolades { } non fermées ou déséquilibrées.",
+          stdio: "Il manque #include <stdio.h> en haut du fichier.",
+          mainMissing: "Tout programme C nécessite une fonction int main() { ... }.",
+          semicolon: (line) => `Point-virgule (;) oublié à la fin de la ligne ${line}.`,
+          syntaxFallback: "Vérifiez la syntaxe de votre code C."
+        }
+      },
+      de: {
+        pageTitle: "PulseGrid C Academy — Interaktiver C-Kurs für JavaScript-Entwickler",
+        langLabel: "Sprache:",
+        lessonsWord: "Lektionen",
+        lessonPrefix: "Lektion 0",
+        resetProgress: "Fortschritt zurücksetzen",
+        compTitle: "JavaScript vs. C Vergleich",
+        cColLabel: "Sprache C",
+        statusDone: "Abgeschlossen",
+        statusPending: "Ausstehend",
+        expectedOutLabel: "Erwartete Konsolenausgabe:",
+        hintPrefix: "Tipp: ",
+        hintBtnShow: "Tipp anzeigen",
+        hintBtnHide: "Tipp ausblenden",
+        resetCodeBtn: "Zurücksetzen",
+        runBtn: "Kompilieren & Ausführen (GCC)",
+        terminalTitle: "Simulierte Linux-Konsole",
+        gccReady: "Bereit",
+        gccError: "GCC-Kompilierungsfehler",
+        gccOk: "Kompilierung erfolgreich",
+        terminalIdle: 'Klicke auf "Kompilieren & Ausführen (GCC)", um das Ergebnis zu sehen.',
+        howToFix: "Lösung: ",
+        noOutput: "(keine Ausgabe)",
+        challengePassed: (xp) => `Challenge abgeschlossen (+${xp} XP).`,
+        challengeMismatch: "Kompiliert, aber die Ausgabe stimmt noch nicht mit der Erwartung überein.",
+        errors: {
+          consoleLog: "console.log() existiert in C nicht. Verwende stattdessen printf(\"text\\n\");.",
+          letVar: "let und var existieren in C nicht. Verwende feste Typen wie int, float oder char.",
+          tripleEq: "=== und !== existieren in C nicht. Verwende == für Vergleiche.",
+          braces: "Ungeschlossene oder unausgeglichene { }-Klammern. Prüfe, ob jedes '{' ein '}' hat.",
+          stdio: "In der ersten Zeile fehlt #include <stdio.h>.",
+          mainMissing: "Jedes C-Programm benötigt eine Funktion int main() { ... }.",
+          semicolon: (line) => `Semikolon (;) am Ende von Zeile ${line} vergessen.`,
+          syntaxFallback: "Überprüfe die Syntax deines C-Codes."
+        }
+      },
+      it: {
+        pageTitle: "PulseGrid C Academy — Corso Interattivo di C da JavaScript",
+        langLabel: "Lingua:",
+        lessonsWord: "lezioni",
+        lessonPrefix: "Lezione 0",
+        resetProgress: "Ripristina progressi",
+        compTitle: "Confronto JavaScript vs. C",
+        cColLabel: "Linguaggio C",
+        statusDone: "Completata",
+        statusPending: "In sospeso",
+        expectedOutLabel: "Output atteso su console:",
+        hintPrefix: "Suggerimento: ",
+        hintBtnShow: "Mostra suggerimento",
+        hintBtnHide: "Nascondi suggerimento",
+        resetCodeBtn: "Ripristina",
+        runBtn: "Compila ed Esegui (GCC)",
+        terminalTitle: "Console Linux Simulata",
+        gccReady: "Pronto",
+        gccError: "Errore di compilazione GCC",
+        gccOk: "Compilazione riuscita",
+        terminalIdle: 'Premi "Compila ed Esegui (GCC)" per vedere il risultato.',
+        howToFix: "Come correggere: ",
+        noOutput: "(nessun output)",
+        challengePassed: (xp) => `Sfida completata (+${xp} XP).`,
+        challengeMismatch: "Compilato correttamente, ma l'output non corrisponde ancora al risultato atteso.",
+        errors: {
+          consoleLog: "console.log() non esiste in C. Usa invece printf(\"testo\\n\");.",
+          letVar: "let e var non esistono in C. Usa tipi rigorosi come int, float o char.",
+          tripleEq: "=== e !== non esistono in C. Usa == per confrontare l'uguaglianza.",
+          braces: "Ci sono parentesi graffe { } non chiuse o sbilanciate.",
+          stdio: "Manca #include <stdio.h> all'inizio del file.",
+          mainMissing: "Ogni programma in C richiede una funzione int main() { ... }.",
+          semicolon: (line) => `Hai dimenticato il punto e virgola (;) alla fine della riga ${line}.`,
+          syntaxFallback: "Controlla la sintassi del tuo codice C."
+        }
+      }
+    };
+
+    const LESSONS_BY_LANG = {
+      es: [
+        {
+          id: 1,
+          title: "Estructura básica en C",
+          shortTitle: "Estructura",
+          subtitle: "#include <stdio.h>, int main(), printf() y el punto y coma ;",
+          xp: 100,
+          conceptSummary: "En JavaScript escribes código suelto y el navegador o Node lo ejecuta línea por línea. En C, todo programa debe compilarse primero y necesita una estructura obligatoria: importar la librería de entrada/salida (#include <stdio.h>), definir el punto de entrada int main() y cerrar cada instrucción con punto y coma (;).",
+          keyTakeaways: [
+            "#include <stdio.h> habilita printf() para imprimir en consola.",
+            "int main() { ... } es la función obligatoria donde arranca tu programa.",
+            "printf(\"texto\\n\") reemplaza a console.log(). El \\n hace salto de línea manual.",
+            "El punto y coma (;) al final de cada sentencia es 100% obligatorio."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: directo y flexible\nconsole.log(\"Hola PulseGrid\");\nconsole.log(\"Motor listo\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Hola PulseGrid\\n\");\n  printf(\"Motor listo\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Imprimir en consola", jsNote: "console.log(...) añade salto de línea automático.", cNote: "printf(\"...\\n\") requiere \\n explícito para bajar de línea." },
+              { aspect: "Punto de entrada", jsNote: "No necesita función main() obligatoria.", cNote: "Siempre arranca en int main() y termina con return 0;." },
+              { aspect: "Punto y coma", jsNote: "Opcional en la mayoría de líneas.", cNote: "Obligatorio al final de cada instrucción." }
+            ]
+          },
+          challenge: {
+            title: "Reto 01: Boot de Sistema PulseGrid",
+            prompt: "Completa el programa en C para que imprima exactamente estas dos líneas en la terminal Linux:\n1) Sistema PulseGrid en linea\n2) FPS: 60",
+            expectedOutput: "Sistema PulseGrid en linea\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Sistema PulseGrid en linea\\n\");\n  // Imprime abajo \"FPS: 60\" con salto de línea\n  \n  return 0;\n}",
+            hint: "Añade printf(\"FPS: 60\\n\"); justo antes de return 0; y recuerda cerrar la línea con punto y coma (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Tipos de datos estrictos",
+          shortTitle: "Tipos",
+          subtitle: "int, float y char frente a let y const de JavaScript",
+          xp: 150,
+          conceptSummary: "En JavaScript una variable con let puede guardar un número y luego un texto. En C debes reservar el tamaño exacto de memoria declarando el tipo antes del nombre: int (enteros), float (decimales) o char (un carácter entre comillas simples). Para mostrarlos en printf usas marcadores como %d, %.2f o %c.",
+          keyTakeaways: [
+            "int guarda enteros sin decimales (ej: int vidas = 3;). Se imprime con %d.",
+            "float guarda decimales (ej: float precio = 2.50;). Se imprime con %f o %.2f.",
+            "char guarda un solo carácter con comilla simple (ej: char rango = 'S';). Se imprime con %c.",
+            "const en C acompaña al tipo (const int MAX = 100;), no lo reemplaza."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: tipado dinámico\nlet vidas = 3;\nlet precio = 2.5;\nconst rango = \"S\";\n\nconsole.log(`Vidas: ${vidas}, Precio: ${precio}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vidas = 3;\n  float precio = 2.50;\n  const char rango = 'S';\n\n  printf(\"Vidas: %d, Precio: %.2f, Rango: %c\\n\", vidas, precio, rango);\n  return 0;\n}",
+            differences: [
+              { aspect: "Declaración", jsNote: "let / const infieren el tipo automáticamente.", cNote: "int, float o char definen cuánta memoria se reserva." },
+              { aspect: "Interpolación", jsNote: "Template strings con `${variable}`.", cNote: "Marcadores en orden: %d (int), %.2f (float), %c (char)." },
+              { aspect: "Comillas", jsNote: "\"S\" y 'S' son iguales.", cNote: "'S' es un char único; \"texto\" es una cadena." }
+            ]
+          },
+          challenge: {
+            title: "Reto 02: Caja de Snacks del Arcade",
+            prompt: "Declara una variable entera int cantidad = 3; y una decimal float precio = 2.50;. Calcula float total = cantidad * precio; e imprime exactamente:\nTotal snacks: 7.50",
+            expectedOutput: "Total snacks: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int cantidad = 3;\n  float precio = 2.50;\n  // Calcula total y muéstralo con %.2f\n  \n  return 0;\n}",
+            hint: "Declara float total = cantidad * precio; y luego usa printf(\"Total snacks: %.2f\\n\", total); para mostrar 2 decimales."
+          }
+        },
+        {
+          id: 3,
+          title: "Condicionales y lógica",
+          shortTitle: "Condicionales",
+          subtitle: "if, else if, else y operadores lógicos (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "La estructura if / else if / else en C es idéntica a JavaScript, al igual que los operadores lógicos && (Y), || (O) y ! (NO). La gran diferencia es que en C no existen === ni !==: siempre comparas con == y !=, y en lugar de booleanos nativos se usa 1 (verdadero) y 0 (falso).",
+          keyTakeaways: [
+            "Usa == y != para comparar (nunca === ni !==).",
+            "0 equivale a false y cualquier número distinto de 0 (como 1) es true.",
+            "&& (AND), || (OR) y ! (NOT) funcionan exactamente igual que en JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energia = 35;\nlet escudo = true;\n\nif (energia >= 50 && escudo === true) {\n  console.log(\"Escudo Maximo\");\n} else if (energia >= 20) {\n  console.log(\"Escudo Estable\");\n} else {\n  console.log(\"Alerta Critica\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int escudo = 1;\n\n  if (energia >= 50 && escudo == 1) {\n    printf(\"Escudo Maximo\\n\");\n  } else if (energia >= 20) {\n    printf(\"Escudo Estable\\n\");\n  } else {\n    printf(\"Alerta Critica\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Igualdad", jsNote: "Se recomienda === y !==.", cNote: "Solo existen == y != (los tipos ya son estrictos)." },
+              { aspect: "Booleanos", jsNote: "true y false son palabras clave nativas.", cNote: "En C básico se usa int (1 para true, 0 para false)." }
+            ]
+          },
+          challenge: {
+            title: "Reto 03: Diagnóstico de Escudo",
+            prompt: "Manteniendo int energia = 35; y int escudo = 1;, escribe la cadena if / else if / else para imprimir \"Escudo Maximo\" si energia >= 50 && escudo == 1, \"Escudo Estable\" si energia >= 20, o \"Alerta Critica\" en otro caso.",
+            expectedOutput: "Escudo Estable",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int escudo = 1;\n\n  if (energia >= 50 && escudo == 1) {\n    printf(\"Escudo Maximo\\n\");\n  }\n  // Agrega else if (energia >= 20) y else aquí\n\n  return 0;\n}",
+            hint: "Usa else if (energia >= 20) { printf(\"Escudo Estable\\n\"); } seguido de else { printf(\"Alerta Critica\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "Bucles for y while",
+          shortTitle: "Bucles",
+          subtitle: "Repite acciones controlando contadores estrictos en C",
+          xp: 200,
+          conceptSummary: "Los bucles for y while en C tienen la misma lógica que en JavaScript. El único cambio clave está en el encabezado del for: en lugar de escribir for (let i = 1; ...), debes declarar el tipo del contador con int: for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "En el for declara el índice con int: for (int i = 1; i <= 4; i++).",
+            "while (condicion) { ... } se escribe exactamente igual que en JavaScript.",
+            "Recuerda actualizar tu contador dentro de while para evitar bucles infinitos."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Oleada \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Oleada %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Variable del bucle", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) con tipo int explícito." },
+              { aspect: "Concatenación", jsNote: "\"Oleada \" + i une texto y número.", cNote: "En C no se suma texto con +; usa printf(\"Oleada %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Reto 04: Generador de Oleadas",
+            prompt: "Usa un bucle for (o while) para imprimir 4 oleadas numeradas del 1 al 4:\nOleada 1\nOleada 2\nOleada 3\nOleada 4",
+            expectedOutput: "Oleada 1\nOleada 2\nOleada 3\nOleada 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Escribe un bucle for de i = 1 hasta i <= 4\n  \n  return 0;\n}",
+            hint: "Escribe: for (int i = 1; i <= 4; i++) { printf(\"Oleada %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Funciones en C",
+          shortTitle: "Funciones",
+          subtitle: "Declara el tipo de retorno y el tipo de cada parámetro",
+          xp: 250,
+          conceptSummary: "En JavaScript declaras function sumar(a, b) sin especificar tipos. En C, el compilador necesita saber qué devuelve la función y qué tipo recibe cada parámetro. Además, las funciones deben escribirse encima de int main() para que main sepa que existen.",
+          keyTakeaways: [
+            "Reemplaza la palabra function por el tipo que retorna (int, float o void si no retorna nada).",
+            "Cada parámetro lleva su tipo: int sumar(int a, int b).",
+            "Define tus funciones arriba de int main() para poder invocarlas dentro de main."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction sumar(a, b) {\n  return a + b;\n}\n\nlet total = sumar(10, 5);\nconsole.log(total);",
+            cCode: "#include <stdio.h>\n\nint sumar(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int total = sumar(10, 5);\n  printf(\"%d\\n\", total);\n  return 0;\n}",
+            differences: [
+              { aspect: "Firma de función", jsNote: "function sumar(a, b) sin tipos.", cNote: "int sumar(int a, int b) define retorno y argumentos." },
+              { aspect: "Orden en el archivo", jsNote: "Hoisting: puedes llamarla antes de definirla.", cNote: "Debes declararla encima de main() (o usar un prototipo)." }
+            ]
+          },
+          challenge: {
+            title: "Reto 05: Daño de Torreta",
+            prompt: "Crea una función int calcularDano(int base, int multiplicador) arriba de main() que retorne base * multiplicador. En main(), llámala con (15, 3) e imprime:\nDano torreta: 45",
+            expectedOutput: "Dano torreta: 45",
+            starterCode: "#include <stdio.h>\n\n// Define aquí: int calcularDano(int base, int multiplicador)\n\n\nint main() {\n  int dano = calcularDano(15, 3);\n  printf(\"Dano torreta: %d\\n\", dano);\n  return 0;\n}",
+            hint: "Arriba de main() escribe: int calcularDano(int base, int multiplicador) { return base * multiplicador; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Memoria y Punteros (* y &)",
+          shortTitle: "Punteros",
+          subtitle: "Comprende direcciones de memoria (&) y acceso directo (*)",
+          xp: 300,
+          conceptSummary: "En JavaScript los objetos pasan por referencia de forma invisible. En C tú tienes el control explícito de la memoria RAM. Imagina que una variable es un casillero con un número adentro: el operador & obtiene la dirección física del casillero (ej. 0x7ffd4000), y un puntero (int *ptr) guarda esa dirección para leer o modificar el valor original usando *ptr.",
+          keyTakeaways: [
+            "&variable significa \"la dirección de memoria donde vive esta variable\".",
+            "int *ptr declara un puntero: una variable que no guarda un número, sino una dirección.",
+            "*ptr = 100 entra a esa dirección y modifica el valor original en RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: referencia implícita en objetos\nlet jugador = { vida: 40 };\nlet ref = jugador;\nref.vida = 100;\nconsole.log(\"Vida:\", jugador.vida);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vida = 40;\n  int *ptr = &vida; // Guarda dirección de vida\n  *ptr = 100;       // Modifica vida en memoria\n\n  printf(\"Vida: %d\\n\", vida);\n  return 0;\n}",
+            differences: [
+              { aspect: "Obtener referencia", jsNote: "Solo objetos/arrays se referencian automáticamente.", cNote: "&vida obtiene la dirección de cualquier variable." },
+              { aspect: "Modificar valor remoto", jsNote: "ref.vida = 100 muta el objeto original.", cNote: "*ptr = 100 escribe directamente en esa dirección RAM." }
+            ]
+          },
+          challenge: {
+            title: "Reto 06: Curación Directa en RAM",
+            prompt: "Declara int vida = 40;, crea un puntero int *ptr = &vida;, cambia el valor a 100 a través del puntero (*ptr = 100;) y finalmente imprime:\nVida actual: 100",
+            expectedOutput: "Vida actual: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int vida = 40;\n  // Crea int *ptr = &vida; y modifica *ptr = 100;\n  \n\n  printf(\"Vida actual: %d\\n\", vida);\n  return 0;\n}",
+            hint: "Escribe: int *ptr = &vida; en una línea y *ptr = 100; en la siguiente. Luego compila y ejecuta."
+          }
+        }
+      ],
+      en: [
+        {
+          id: 1,
+          title: "Basic C Structure",
+          shortTitle: "Structure",
+          subtitle: "#include <stdio.h>, int main(), printf(), and the semicolon ;",
+          xp: 100,
+          conceptSummary: "In JavaScript you can write top-level code and the browser or Node runs it line by line. In C, every program must be compiled first and needs a strict structure: import the standard I/O library (#include <stdio.h>), define the entry point int main(), and end each statement with a semicolon (;).",
+          keyTakeaways: [
+            "#include <stdio.h> enables printf() for console output.",
+            "int main() { ... } is the mandatory function where your program starts.",
+            "printf(\"text\\n\") replaces console.log(). \\n adds a manual line break.",
+            "The semicolon (;) at the end of each statement is 100% mandatory."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: direct and flexible\nconsole.log(\"Hello PulseGrid\");\nconsole.log(\"Engine ready\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Hello PulseGrid\\n\");\n  printf(\"Engine ready\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Console output", jsNote: "console.log(...) adds a newline automatically.", cNote: "printf(\"...\\n\") requires an explicit \\n for a new line." },
+              { aspect: "Entry point", jsNote: "No mandatory main() function required.", cNote: "Always starts in int main() and ends with return 0;." },
+              { aspect: "Semicolons", jsNote: "Optional on most lines.", cNote: "Mandatory at the end of every statement." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 01: PulseGrid System Boot",
+            prompt: "Complete the C program so it prints these exact two lines to the Linux terminal:\n1) PulseGrid System online\n2) FPS: 60",
+            expectedOutput: "PulseGrid System online\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"PulseGrid System online\\n\");\n  // Print \"FPS: 60\" below with a newline\n  \n  return 0;\n}",
+            hint: "Add printf(\"FPS: 60\\n\"); right before return 0; and end the line with a semicolon (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Strict Data Types",
+          shortTitle: "Types",
+          subtitle: "int, float, and char compared to JavaScript let and const",
+          xp: 150,
+          conceptSummary: "In JavaScript, a variable declared with let can hold a number and later a string. In C you must reserve the exact memory size by declaring the type before the name: int (integers), float (decimals), or char (a single character in single quotes). To print them with printf you use placeholders like %d, %.2f, or %c.",
+          keyTakeaways: [
+            "int stores whole numbers (e.g. int lives = 3;). Printed with %d.",
+            "float stores decimals (e.g. float price = 2.50;). Printed with %f or %.2f.",
+            "char stores a single character in single quotes (e.g. char rank = 'S';). Printed with %c.",
+            "const in C pairs with a type (const int MAX = 100;), rather than replacing it."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: dynamic typing\nlet lives = 3;\nlet price = 2.5;\nconst rank = \"S\";\n\nconsole.log(`Lives: ${lives}, Price: ${price}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int lives = 3;\n  float price = 2.50;\n  const char rank = 'S';\n\n  printf(\"Lives: %d, Price: %.2f, Rank: %c\\n\", lives, price, rank);\n  return 0;\n}",
+            differences: [
+              { aspect: "Declaration", jsNote: "let / const infer the type automatically.", cNote: "int, float, or char define how much memory is allocated." },
+              { aspect: "Interpolation", jsNote: "Template strings with `${variable}`.", cNote: "Ordered specifiers: %d (int), %.2f (float), %c (char)." },
+              { aspect: "Quotes", jsNote: "\"S\" and 'S' are identical.", cNote: "'S' is a single char; \"text\" is a string." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 02: Arcade Snack Counter",
+            prompt: "Declare an integer int quantity = 3; and a decimal float price = 2.50;. Compute float total = quantity * price; and print exactly:\nTotal snacks: 7.50",
+            expectedOutput: "Total snacks: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int quantity = 3;\n  float price = 2.50;\n  // Compute total and print it with %.2f\n  \n  return 0;\n}",
+            hint: "Declare float total = quantity * price; then use printf(\"Total snacks: %.2f\\n\", total); for 2 decimal places."
+          }
+        },
+        {
+          id: 3,
+          title: "Conditionals & Logic",
+          shortTitle: "Conditionals",
+          subtitle: "if, else if, else, and logical operators (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "The if / else if / else structure in C is identical to JavaScript, as are logical operators && (AND), || (OR), and ! (NOT). The key difference is that C has no === or !==: you always compare with == and !=, and instead of native booleans you use 1 (true) and 0 (false).",
+          keyTakeaways: [
+            "Use == and != for equality (never === or !==).",
+            "0 means false and any non-zero integer (such as 1) is true.",
+            "&& (AND), || (OR), and ! (NOT) work just like in JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energy = 35;\nlet shield = true;\n\nif (energy >= 50 && shield === true) {\n  console.log(\"Max Shield\");\n} else if (energy >= 20) {\n  console.log(\"Shield Stable\");\n} else {\n  console.log(\"Critical Alert\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energy = 35;\n  int shield = 1;\n\n  if (energy >= 50 && shield == 1) {\n    printf(\"Max Shield\\n\");\n  } else if (energy >= 20) {\n    printf(\"Shield Stable\\n\");\n  } else {\n    printf(\"Critical Alert\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Equality", jsNote: "=== and !== are recommended.", cNote: "Only == and != exist (types are already strict)." },
+              { aspect: "Booleans", jsNote: "true and false are built-in keywords.", cNote: "Basic C uses int (1 for true, 0 for false)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 03: Shield Diagnostics",
+            prompt: "Keeping int energy = 35; and int shield = 1;, write the if / else if / else chain to print \"Max Shield\" if energy >= 50 && shield == 1, \"Shield Stable\" if energy >= 20, or \"Critical Alert\" otherwise.",
+            expectedOutput: "Shield Stable",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energy = 35;\n  int shield = 1;\n\n  if (energy >= 50 && shield == 1) {\n    printf(\"Max Shield\\n\");\n  }\n  // Add else if (energy >= 20) and else here\n\n  return 0;\n}",
+            hint: "Use else if (energy >= 20) { printf(\"Shield Stable\\n\"); } followed by else { printf(\"Critical Alert\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "for and while Loops",
+          shortTitle: "Loops",
+          subtitle: "Repeat actions using strict typed counters in C",
+          xp: 200,
+          conceptSummary: "for and while loops in C share the same logic as JavaScript. The main difference is in the for header: instead of writing for (let i = 1; ...), you must declare the counter's type with int: for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "In a for loop, declare the index with int: for (int i = 1; i <= 4; i++).",
+            "while (condition) { ... } is written identically to JavaScript.",
+            "Remember to update your counter inside while to avoid infinite loops."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Wave \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Wave %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Loop variable", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) with explicit int type." },
+              { aspect: "Concatenation", jsNote: "\"Wave \" + i joins string and number.", cNote: "C cannot add strings with +; use printf(\"Wave %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 04: Wave Spawner",
+            prompt: "Use a for (or while) loop to print 4 numbered waves from 1 to 4:\nWave 1\nWave 2\nWave 3\nWave 4",
+            expectedOutput: "Wave 1\nWave 2\nWave 3\nWave 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Write a for loop from i = 1 to i <= 4\n  \n  return 0;\n}",
+            hint: "Write: for (int i = 1; i <= 4; i++) { printf(\"Wave %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Functions in C",
+          shortTitle: "Functions",
+          subtitle: "Declare the return type and every parameter type",
+          xp: 250,
+          conceptSummary: "In JavaScript you write function add(a, b) without specifying types. In C, the compiler needs to know what type the function returns and what type each parameter accepts. Also, functions must be written above int main() so main knows they exist.",
+          keyTakeaways: [
+            "Replace the function keyword with the return type (int, float, or void if nothing is returned).",
+            "Every parameter requires its type: int add(int a, int b).",
+            "Define your functions above int main() so you can call them inside main."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction add(a, b) {\n  return a + b;\n}\n\nlet total = add(10, 5);\nconsole.log(total);",
+            cCode: "#include <stdio.h>\n\nint add(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int total = add(10, 5);\n  printf(\"%d\\n\", total);\n  return 0;\n}",
+            differences: [
+              { aspect: "Function signature", jsNote: "function add(a, b) without types.", cNote: "int add(int a, int b) specifies return and argument types." },
+              { aspect: "File order", jsNote: "Hoisting: you can call it before defining it.", cNote: "Must be declared above main() (or via a prototype)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 05: Turret Damage",
+            prompt: "Create a function int calcDamage(int base, int multiplier) above main() that returns base * multiplier. In main(), call it with (15, 3) and print:\nTurret damage: 45",
+            expectedOutput: "Turret damage: 45",
+            starterCode: "#include <stdio.h>\n\n// Define here: int calcDamage(int base, int multiplier)\n\n\nint main() {\n  int damage = calcDamage(15, 3);\n  printf(\"Turret damage: %d\\n\", damage);\n  return 0;\n}",
+            hint: "Above main() write: int calcDamage(int base, int multiplier) { return base * multiplier; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Memory & Pointers (* and &)",
+          shortTitle: "Pointers",
+          subtitle: "Understand memory addresses (&) and direct access (*)",
+          xp: 300,
+          conceptSummary: "In JavaScript objects pass by reference invisibly. In C you have explicit control over RAM. Think of a variable as a locker holding a number: the & operator gets the locker's physical address (e.g. 0x7ffd4000), and a pointer (int *ptr) stores that address so you can read or modify the original value with *ptr.",
+          keyTakeaways: [
+            "&variable means \"the memory address where this variable lives\".",
+            "int *ptr declares a pointer: a variable storing a memory address rather than a number.",
+            "*ptr = 100 goes to that address and modifies the original value in RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: implicit object reference\nlet player = { life: 40 };\nlet ref = player;\nref.life = 100;\nconsole.log(\"Life:\", player.life);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int life = 40;\n  int *ptr = &life; // Stores address of life\n  *ptr = 100;       // Modifies life in memory\n\n  printf(\"Life: %d\\n\", life);\n  return 0;\n}",
+            differences: [
+              { aspect: "Getting a reference", jsNote: "Only objects/arrays are referenced automatically.", cNote: "&life retrieves the address of any variable." },
+              { aspect: "Mutating remote value", jsNote: "ref.life = 100 mutates the original object.", cNote: "*ptr = 100 writes directly to that RAM address." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 06: Direct RAM Heal",
+            prompt: "Declare int life = 40;, create a pointer int *ptr = &life;, update the value to 100 through the pointer (*ptr = 100;), and finally print:\nCurrent life: 100",
+            expectedOutput: "Current life: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int life = 40;\n  // Create int *ptr = &life; and set *ptr = 100;\n  \n\n  printf(\"Current life: %d\\n\", life);\n  return 0;\n}",
+            hint: "Write: int *ptr = &life; on one line and *ptr = 100; on the next. Then compile and run."
+          }
+        }
+      ],
+      pt: [
+        {
+          id: 1,
+          title: "Estrutura básica em C",
+          shortTitle: "Estrutura",
+          subtitle: "#include <stdio.h>, int main(), printf() e o ponto e vírgula ;",
+          xp: 100,
+          conceptSummary: "Em JavaScript você escreve código solto e o navegador ou Node executa linha por linha. Em C, todo programa precisa ser compilado primeiro e exige uma estrutura obrigatória: importar a biblioteca de entrada/saída (#include <stdio.h>), definir o ponto de entrada int main() e fechar cada instrução com ponto e vírgula (;).",
+          keyTakeaways: [
+            "#include <stdio.h> habilita printf() para imprimir no console.",
+            "int main() { ... } é a função obrigatória onde o programa começa.",
+            "printf(\"texto\\n\") substitui console.log(). O \\n faz quebra de linha manual.",
+            "O ponto e vírgula (;) no final de cada instrução é 100% obrigatório."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: direto e flexível\nconsole.log(\"Ola PulseGrid\");\nconsole.log(\"Motor pronto\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Ola PulseGrid\\n\");\n  printf(\"Motor pronto\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Imprimir no console", jsNote: "console.log(...) adiciona quebra de linha automática.", cNote: "printf(\"...\\n\") exige \\n explícito para quebrar linha." },
+              { aspect: "Ponto de entrada", jsNote: "Não precisa de função main() obrigatória.", cNote: "Sempre começa em int main() e termina com return 0;." },
+              { aspect: "Ponto e vírgula", jsNote: "Opcional na maioria das linhas.", cNote: "Obrigatório no final de cada instrução." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 01: Boot do Sistema PulseGrid",
+            prompt: "Complete o programa em C para imprimir exatamente estas duas linhas no terminal Linux:\n1) Sistema PulseGrid online\n2) FPS: 60",
+            expectedOutput: "Sistema PulseGrid online\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Sistema PulseGrid online\\n\");\n  // Imprima abaixo \"FPS: 60\" com quebra de linha\n  \n  return 0;\n}",
+            hint: "Adicione printf(\"FPS: 60\\n\"); logo antes de return 0; e feche a linha com ponto e vírgula (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Tipos de dados estritos",
+          shortTitle: "Tipos",
+          subtitle: "int, float e char frente a let e const do JavaScript",
+          xp: 150,
+          conceptSummary: "Em JavaScript uma variável com let pode guardar um número e depois um texto. Em C você precisa reservar o tamanho exato de memória declarando o tipo antes do nome: int (inteiros), float (decimais) ou char (um caractere entre aspas simples). Para exibi-los no printf usamos especificadores como %d, %.2f ou %c.",
+          keyTakeaways: [
+            "int guarda inteiros sem decimais (ex: int vidas = 3;). Imprime com %d.",
+            "float guarda decimais (ex: float preco = 2.50;). Imprime com %f ou %.2f.",
+            "char guarda um único caractere entre aspas simples (ex: char rank = 'S';). Imprime com %c.",
+            "const em C acompanha o tipo (const int MAX = 100;), não o substitui."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: tipagem dinâmica\nlet vidas = 3;\nlet preco = 2.5;\nconst rank = \"S\";\n\nconsole.log(`Vidas: ${vidas}, Preco: ${preco}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vidas = 3;\n  float preco = 2.50;\n  const char rank = 'S';\n\n  printf(\"Vidas: %d, Preco: %.2f, Rank: %c\\n\", vidas, preco, rank);\n  return 0;\n}",
+            differences: [
+              { aspect: "Declaração", jsNote: "let / const inferem o tipo automaticamente.", cNote: "int, float ou char definem quanta memória é reservada." },
+              { aspect: "Interpolação", jsNote: "Template strings com `${variavel}`.", cNote: "Marcadores em ordem: %d (int), %.2f (float), %c (char)." },
+              { aspect: "Aspas", jsNote: "\"S\" e 'S' são iguais.", cNote: "'S' é um char único; \"texto\" é uma string." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 02: Caixa de Lanches do Arcade",
+            prompt: "Declare uma variável inteira int quantidade = 3; e uma decimal float preco = 2.50;. Calcule float total = quantidade * preco; e imprima exatamente:\nTotal lanches: 7.50",
+            expectedOutput: "Total lanches: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int quantidade = 3;\n  float preco = 2.50;\n  // Calcule total e exiba com %.2f\n  \n  return 0;\n}",
+            hint: "Declare float total = quantidade * preco; e depois use printf(\"Total lanches: %.2f\\n\", total);."
+          }
+        },
+        {
+          id: 3,
+          title: "Condicionais e lógica",
+          shortTitle: "Condicionais",
+          subtitle: "if, else if, else e operadores lógicos (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "A estrutura if / else if / else em C é idêntica ao JavaScript, assim como os operadores lógicos && (E), || (OU) e ! (NÃO). A grande diferença é que em C não existem === nem !==: você sempre compara com == e !=, e em vez de booleanos nativos usa-se 1 (verdadeiro) e 0 (falso).",
+          keyTakeaways: [
+            "Use == e != para comparar (nunca === nem !==).",
+            "0 equivale a false e qualquer número diferente de 0 (como 1) é true.",
+            "&& (AND), || (OR) e ! (NOT) funcionam exatamente como em JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energia = 35;\nlet escudo = true;\n\nif (energia >= 50 && escudo === true) {\n  console.log(\"Escudo Maximo\");\n} else if (energia >= 20) {\n  console.log(\"Escudo Estavel\");\n} else {\n  console.log(\"Alerta Critico\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int escudo = 1;\n\n  if (energia >= 50 && escudo == 1) {\n    printf(\"Escudo Maximo\\n\");\n  } else if (energia >= 20) {\n    printf(\"Escudo Estavel\\n\");\n  } else {\n    printf(\"Alerta Critico\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Igualdade", jsNote: "Recomenda-se === e !==.", cNote: "Só existem == e != (os tipos já são estritos)." },
+              { aspect: "Booleanos", jsNote: "true e false são palavras-chave nativas.", cNote: "Em C básico usa-se int (1 para true, 0 para false)." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 03: Diagnóstico de Escudo",
+            prompt: "Mantendo int energia = 35; e int escudo = 1;, escreva if / else if / else para imprimir \"Escudo Maximo\" se energia >= 50 && escudo == 1, \"Escudo Estavel\" se energia >= 20, ou \"Alerta Critico\" caso contrário.",
+            expectedOutput: "Escudo Estavel",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int escudo = 1;\n\n  if (energia >= 50 && escudo == 1) {\n    printf(\"Escudo Maximo\\n\");\n  }\n  // Adicione else if (energia >= 20) e else aqui\n\n  return 0;\n}",
+            hint: "Use else if (energia >= 20) { printf(\"Escudo Estavel\\n\"); } seguido de else { printf(\"Alerta Critico\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "Laços for e while",
+          shortTitle: "Laços",
+          subtitle: "Repita ações controlando contadores estritos em C",
+          xp: 200,
+          conceptSummary: "Os laços for e while em C têm a mesma lógica do JavaScript. A única mudança principal está no cabeçalho do for: em vez de escrever for (let i = 1; ...), você deve declarar o tipo do contador com int: for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "No for declare o índice com int: for (int i = 1; i <= 4; i++).",
+            "while (condicao) { ... } se escreve exatamente igual ao JavaScript.",
+            "Lembre-se de atualizar seu contador dentro do while para evitar laços infinitos."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Onda \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Onda %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Variável do laço", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) com tipo int explícito." },
+              { aspect: "Concatenação", jsNote: "\"Onda \" + i une texto e número.", cNote: "Em C não se soma texto com +; use printf(\"Onda %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 04: Gerador de Ondas",
+            prompt: "Use um laço for (ou while) para imprimir 4 ondas numeradas de 1 a 4:\nOnda 1\nOnda 2\nOnda 3\nOnda 4",
+            expectedOutput: "Onda 1\nOnda 2\nOnda 3\nOnda 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Escreva um laço for de i = 1 até i <= 4\n  \n  return 0;\n}",
+            hint: "Escreva: for (int i = 1; i <= 4; i++) { printf(\"Onda %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Funções em C",
+          shortTitle: "Funções",
+          subtitle: "Declare o tipo de retorno e o tipo de cada parâmetro",
+          xp: 250,
+          conceptSummary: "Em JavaScript você declara function somar(a, b) sem especificar tipos. Em C, o compilador precisa saber o que a função retorna e qual tipo cada parâmetro recebe. Além disso, as funções devem ser escritas acima de int main() para que main saiba que existem.",
+          keyTakeaways: [
+            "Substitua a palavra function pelo tipo retornado (int, float ou void se não retornar nada).",
+            "Cada parâmetro leva seu tipo: int somar(int a, int b).",
+            "Defina suas funções acima de int main() para poder chamá-las dentro de main."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction somar(a, b) {\n  return a + b;\n}\n\nlet total = somar(10, 5);\nconsole.log(total);",
+            cCode: "#include <stdio.h>\n\nint somar(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int total = somar(10, 5);\n  printf(\"%d\\n\", total);\n  return 0;\n}",
+            differences: [
+              { aspect: "Assinatura", jsNote: "function somar(a, b) sem tipos.", cNote: "int somar(int a, int b) define retorno e argumentos." },
+              { aspect: "Ordem no arquivo", jsNote: "Hoisting: pode chamar antes de definir.", cNote: "Deve declarar acima de main() (ou usar um protótipo)." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 05: Dano da Torre",
+            prompt: "Crie uma função int calcularDano(int base, int multiplicador) acima de main() que retorne base * multiplicador. Em main(), chame-a com (15, 3) e imprima:\nDano torre: 45",
+            expectedOutput: "Dano torre: 45",
+            starterCode: "#include <stdio.h>\n\n// Defina aqui: int calcularDano(int base, int multiplicador)\n\n\nint main() {\n  int dano = calcularDano(15, 3);\n  printf(\"Dano torre: %d\\n\", dano);\n  return 0;\n}",
+            hint: "Acima de main() escreva: int calcularDano(int base, int multiplicador) { return base * multiplicador; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Memória e Ponteiros (* e &)",
+          shortTitle: "Ponteiros",
+          subtitle: "Entenda endereços de memória (&) e acesso direto (*)",
+          xp: 300,
+          conceptSummary: "Em JavaScript objetos são passados por referência de forma invisível. Em C você tem controle explícito da memória RAM. Imagine uma variável como um armário com um número dentro: o operador & obtém o endereço físico do armário (ex. 0x7ffd4000), e um ponteiro (int *ptr) guarda esse endereço para ler ou alterar o valor original usando *ptr.",
+          keyTakeaways: [
+            "&variavel significa \"o endereço de memória onde vive esta variável\".",
+            "int *ptr declara um ponteiro: uma variável que guarda um endereço, não um número.",
+            "*ptr = 100 entra nesse endereço e modifica o valor original na RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: referência implícita\nlet jogador = { vida: 40 };\nlet ref = jogador;\nref.vida = 100;\nconsole.log(\"Vida:\", jugador.vida);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vida = 40;\n  int *ptr = &vida; // Guarda endereço de vida\n  *ptr = 100;       // Modifica vida na memória\n\n  printf(\"Vida: %d\\n\", vida);\n  return 0;\n}",
+            differences: [
+              { aspect: "Obter referência", jsNote: "Apenas objetos/arrays são referenciados automaticamente.", cNote: "&vida obtém o endereço de qualquer variável." },
+              { aspect: "Alterar valor remoto", jsNote: "ref.vida = 100 altera o objeto original.", cNote: "*ptr = 100 escreve diretamente nesse endereço RAM." }
+            ]
+          },
+          challenge: {
+            title: "Desafio 06: Cura Direta na RAM",
+            prompt: "Declare int vida = 40;, crie um ponteiro int *ptr = &vida;, altere o valor para 100 pelo ponteiro (*ptr = 100;) e imprima:\nVida atual: 100",
+            expectedOutput: "Vida atual: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int vida = 40;\n  // Crie int *ptr = &vida; e altere *ptr = 100;\n  \n\n  printf(\"Vida atual: %d\\n\", vida);\n  return 0;\n}",
+            hint: "Escreva: int *ptr = &vida; em uma linha e *ptr = 100; na seguinte. Depois compile e execute."
+          }
+        }
+      ],
+      fr: [
+        {
+          id: 1,
+          title: "Structure de base en C",
+          shortTitle: "Structure",
+          subtitle: "#include <stdio.h>, int main(), printf() et le point-virgule ;",
+          xp: 100,
+          conceptSummary: "En JavaScript vous écrivez du code librement et le navigateur ou Node l'exécute ligne par ligne. En C, tout programme doit d'abord être compilé et requiert une structure obligatoire : importer la bibliothèque d'entrée/sortie (#include <stdio.h>), définir le point d'entrée int main() et terminer chaque instruction par un point-virgule (;).",
+          keyTakeaways: [
+            "#include <stdio.h> active printf() pour afficher dans la console.",
+            "int main() { ... } est la fonction obligatoire où démarre votre programme.",
+            "printf(\"texte\\n\") remplace console.log(). \\n ajoute un saut de ligne manuel.",
+            "Le point-virgule (;) à la fin de chaque instruction est 100 % obligatoire."
+          ],
+          comparator: {
+            jsCode: "// JavaScript : direct et flexible\nconsole.log(\"Bonjour PulseGrid\");\nconsole.log(\"Moteur pret\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Bonjour PulseGrid\\n\");\n  printf(\"Moteur pret\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Affichage console", jsNote: "console.log(...) ajoute un retour à la ligne automatique.", cNote: "printf(\"...\\n\") exige \\n explicite pour sauter une ligne." },
+              { aspect: "Point d'entrée", jsNote: "Aucune fonction main() obligatoire.", cNote: "Démarre toujours dans int main() et finit par return 0;." },
+              { aspect: "Point-virgule", jsNote: "Optionnel sur la plupart des lignes.", cNote: "Obligatoire à la fin de chaque instruction." }
+            ]
+          },
+          challenge: {
+            title: "Défi 01 : Démarrage PulseGrid",
+            prompt: "Complétez le programme C pour afficher exactement ces deux lignes dans le terminal Linux :\n1) Systeme PulseGrid en ligne\n2) FPS: 60",
+            expectedOutput: "Systeme PulseGrid en ligne\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Systeme PulseGrid en ligne\\n\");\n  // Affichez ci-dessous \"FPS: 60\" avec un saut de ligne\n  \n  return 0;\n}",
+            hint: "Ajoutez printf(\"FPS: 60\\n\"); juste avant return 0; et terminez la ligne par un point-virgule (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Types de données stricts",
+          shortTitle: "Types",
+          subtitle: "int, float et char face à let et const en JavaScript",
+          xp: 150,
+          conceptSummary: "En JavaScript une variable let peut contenir un nombre puis du texte. En C vous devez réserver la taille mémoire exacte en déclarant le type avant le nom : int (entiers), float (décimaux) ou char (un seul caractère entre guillemets simples). Pour les afficher avec printf, utilisez %d, %.2f ou %c.",
+          keyTakeaways: [
+            "int stocke des entiers sans décimales (ex : int vies = 3;). Affiché avec %d.",
+            "float stocke des décimaux (ex : float prix = 2.50;). Affiché avec %f ou %.2f.",
+            "char stocke un seul caractère entre guillemets simples (ex : char rang = 'S';). Affiché avec %c.",
+            "const en C accompagne le type (const int MAX = 100;) sans le remplacer."
+          ],
+          comparator: {
+            jsCode: "// JavaScript : typage dynamique\nlet vies = 3;\nlet prix = 2.5;\nconst rang = \"S\";\n\nconsole.log(`Vies: ${vies}, Prix: ${prix}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vies = 3;\n  float prix = 2.50;\n  const char rang = 'S';\n\n  printf(\"Vies: %d, Prix: %.2f, Rang: %c\\n\", vies, prix, rang);\n  return 0;\n}",
+            differences: [
+              { aspect: "Déclaration", jsNote: "let / const déduisent le type automatiquement.", cNote: "int, float ou char définissent la mémoire réservée." },
+              { aspect: "Interpolation", jsNote: "Template strings avec `${variable}`.", cNote: "Marqueurs dans l'ordre : %d (int), %.2f (float), %c (char)." },
+              { aspect: "Guillemets", jsNote: "\"S\" et 'S' sont équivalents.", cNote: "'S' est un char unique ; \"texte\" est une chaîne." }
+            ]
+          },
+          challenge: {
+            title: "Défi 02 : Caisse de Snacks Arcade",
+            prompt: "Déclarez un entier int quantite = 3; et un décimal float prix = 2.50;. Calculez float total = quantite * prix; et affichez exactement :\nTotal snacks: 7.50",
+            expectedOutput: "Total snacks: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int quantite = 3;\n  float prix = 2.50;\n  // Calculez total et affichez-le avec %.2f\n  \n  return 0;\n}",
+            hint: "Déclarez float total = quantite * prix; puis utilisez printf(\"Total snacks: %.2f\\n\", total);."
+          }
+        },
+        {
+          id: 3,
+          title: "Conditions et logique",
+          shortTitle: "Conditions",
+          subtitle: "if, else if, else et opérateurs logiques (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "La structure if / else if / else en C est identique au JavaScript, tout comme && (ET), || (OU) et ! (NON). La grande différence : en C, === et !== n'existent pas. Vous comparez toujours avec == et !=, et au lieu de booléens natifs on utilise 1 (vrai) et 0 (faux).",
+          keyTakeaways: [
+            "Utilisez == et != pour comparer (jamais === ni !==).",
+            "0 vaut false et tout nombre différent de 0 (comme 1) vaut true.",
+            "&& (AND), || (OR) et ! (NOT) fonctionnent exactement comme en JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energie = 35;\nlet bouclier = true;\n\nif (energie >= 50 && bouclier === true) {\n  console.log(\"Bouclier Max\");\n} else if (energie >= 20) {\n  console.log(\"Bouclier Stable\");\n} else {\n  console.log(\"Alerte Critique\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energie = 35;\n  int bouclier = 1;\n\n  if (energie >= 50 && bouclier == 1) {\n    printf(\"Bouclier Max\\n\");\n  } else if (energie >= 20) {\n    printf(\"Bouclier Stable\\n\");\n  } else {\n    printf(\"Alerte Critique\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Égalité", jsNote: "=== et !== sont recommandés.", cNote: "Seuls == et != existent (les types sont déjà stricts)." },
+              { aspect: "Booléens", jsNote: "true et false sont natifs.", cNote: "En C de base on utilise int (1 pour true, 0 pour false)." }
+            ]
+          },
+          challenge: {
+            title: "Défi 03 : Diagnostic du Bouclier",
+            prompt: "En gardant int energie = 35; et int bouclier = 1;, écrivez la chaîne if / else if / else pour afficher \"Bouclier Max\" si energie >= 50 && bouclier == 1, \"Bouclier Stable\" si energie >= 20, ou \"Alerte Critique\" sinon.",
+            expectedOutput: "Bouclier Stable",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energie = 35;\n  int bouclier = 1;\n\n  if (energie >= 50 && bouclier == 1) {\n    printf(\"Bouclier Max\\n\");\n  }\n  // Ajoutez else if (energie >= 20) et else ici\n\n  return 0;\n}",
+            hint: "Utilisez else if (energie >= 20) { printf(\"Bouclier Stable\\n\"); } suivi de else { printf(\"Alerte Critique\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "Boucles for et while",
+          shortTitle: "Boucles",
+          subtitle: "Répétez des actions avec des compteurs typés en C",
+          xp: 200,
+          conceptSummary: "Les boucles for et while en C suivent la même logique qu'en JavaScript. Le seul changement clé est dans l'en-tête du for : au lieu d'écrire for (let i = 1; ...), vous devez déclarer le type du compteur avec int : for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "Dans for, déclarez l'indice avec int : for (int i = 1; i <= 4; i++).",
+            "while (condition) { ... } s'écrit exactement comme en JavaScript.",
+            "Pensez à mettre à jour votre compteur dans while pour éviter une boucle infinie."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Vague \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Vague %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Variable de boucle", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) avec type int explicite." },
+              { aspect: "Concaténation", jsNote: "\"Vague \" + i assemble texte et nombre.", cNote: "En C on n'additionne pas le texte avec + ; utilisez printf(\"Vague %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Défi 04 : Générateur de Vagues",
+            prompt: "Utilisez une boucle for (ou while) pour afficher 4 vagues numérotées de 1 à 4 :\nVague 1\nVague 2\nVague 3\nVague 4",
+            expectedOutput: "Vague 1\nVague 2\nVague 3\nVague 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Écrivez une boucle for de i = 1 à i <= 4\n  \n  return 0;\n}",
+            hint: "Écrivez : for (int i = 1; i <= 4; i++) { printf(\"Vague %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Fonctions en C",
+          shortTitle: "Fonctions",
+          subtitle: "Déclarez le type de retour et le type de chaque paramètre",
+          xp: 250,
+          conceptSummary: "En JavaScript vous écrivez function additionner(a, b) sans préciser les types. En C, le compilateur doit connaître le type renvoyé et le type de chaque paramètre. De plus, les fonctions doivent être placées au-dessus de int main() pour que main les connaisse.",
+          keyTakeaways: [
+            "Remplacez le mot function par le type retourné (int, float ou void si aucun retour).",
+            "Chaque paramètre porte son type : int additionner(int a, int b).",
+            "Définissez vos fonctions au-dessus de int main() pour les appeler dans main."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction additionner(a, b) {\n  return a + b;\n}\n\nlet total = additionner(10, 5);\nconsole.log(total);",
+            cCode: "#include <stdio.h>\n\nint additionner(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int total = additionner(10, 5);\n  printf(\"%d\\n\", total);\n  return 0;\n}",
+            differences: [
+              { aspect: "Signature", jsNote: "function additionner(a, b) sans types.", cNote: "int additionner(int a, int b) définit retour et arguments." },
+              { aspect: "Ordre dans le fichier", jsNote: "Hoisting : appel possible avant la définition.", cNote: "Doit être déclarée avant main() (ou via un prototype)." }
+            ]
+          },
+          challenge: {
+            title: "Défi 05 : Dégâts de Tourelle",
+            prompt: "Créez une fonction int calculerDegats(int base, int multiplicateur) au-dessus de main() qui retourne base * multiplicateur. Dans main(), appelez-la avec (15, 3) et affichez :\nDegats tourelle: 45",
+            expectedOutput: "Degats tourelle: 45",
+            starterCode: "#include <stdio.h>\n\n// Définissez ici : int calculerDegats(int base, int multiplicateur)\n\n\nint main() {\n  int degats = calculerDegats(15, 3);\n  printf(\"Degats tourelle: %d\\n\", degats);\n  return 0;\n}",
+            hint: "Au-dessus de main() écrivez : int calculerDegats(int base, int multiplicateur) { return base * multiplicateur; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Mémoire et Pointeurs (* et &)",
+          shortTitle: "Pointeurs",
+          subtitle: "Maîtrisez les adresses mémoire (&) et l'accès direct (*)",
+          xp: 300,
+          conceptSummary: "En JavaScript les objets passent par référence de façon invisible. En C vous contrôlez explicitement la RAM. Imaginez une variable comme un casier contenant un nombre : l'opérateur & obtient l'adresse physique du casier (ex. 0x7ffd4000), et un pointeur (int *ptr) stocke cette adresse pour lire ou modifier la valeur d'origine via *ptr.",
+          keyTakeaways: [
+            "&variable signifie « l'adresse mémoire où réside cette variable ».",
+            "int *ptr déclare un pointeur : une variable qui stocke une adresse, pas un nombre.",
+            "*ptr = 100 accède à cette adresse et modifie la valeur d'origine en RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript : référence implicite\nlet joueur = { vie: 40 };\nlet ref = joueur;\nref.vie = 100;\nconsole.log(\"Vie:\", joueur.vie);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vie = 40;\n  int *ptr = &vie; // Stocke l'adresse de vie\n  *ptr = 100;      // Modifie vie en mémoire\n\n  printf(\"Vie: %d\\n\", vie);\n  return 0;\n}",
+            differences: [
+              { aspect: "Obtenir une référence", jsNote: "Seuls objets/tableaux sont référencés automatiquement.", cNote: "&vie obtient l'adresse de n'importe quelle variable." },
+              { aspect: "Modifier à distance", jsNote: "ref.vie = 100 modifie l'objet d'origine.", cNote: "*ptr = 100 écrit directement à cette adresse RAM." }
+            ]
+          },
+          challenge: {
+            title: "Défi 06 : Soin Direct en RAM",
+            prompt: "Déclarez int vie = 40;, créez un pointeur int *ptr = &vie;, modifiez la valeur à 100 via le pointeur (*ptr = 100;) et affichez :\nVie actuelle: 100",
+            expectedOutput: "Vie actuelle: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int vie = 40;\n  // Créez int *ptr = &vie; et modifiez *ptr = 100;\n  \n\n  printf(\"Vie actuelle: %d\\n\", vie);\n  return 0;\n}",
+            hint: "Écrivez : int *ptr = &vie; sur une ligne puis *ptr = 100; sur la suivante. Compilez et exécutez ensuite."
+          }
+        }
+      ],
+      de: [
+        {
+          id: 1,
+          title: "Grundstruktur in C",
+          shortTitle: "Struktur",
+          subtitle: "#include <stdio.h>, int main(), printf() und das Semikolon ;",
+          xp: 100,
+          conceptSummary: "In JavaScript schreibst du Code direkt herunter und der Browser oder Node führt ihn Zeile für Zeile aus. In C muss jedes Programm zuerst kompiliert werden und benötigt eine feste Struktur: Einbinden der Standard-Ein-/Ausgabe (#include <stdio.h>), Definieren des Einstiegspunkts int main() und Abschließen jeder Anweisung mit einem Semikolon (;).",
+          keyTakeaways: [
+            "#include <stdio.h> stellt printf() für die Konsolenausgabe bereit.",
+            "int main() { ... } ist die Pflichtfunktion, in der das Programm startet.",
+            "printf(\"text\\n\") ersetzt console.log(). \\n erzwingt einen Zeilenumbruch.",
+            "Das Semikolon (;) am Ende jeder Anweisung ist zu 100 % Pflicht."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: direkt und flexibel\nconsole.log(\"Hallo PulseGrid\");\nconsole.log(\"Engine bereit\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Hallo PulseGrid\\n\");\n  printf(\"Engine bereit\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Konsolenausgabe", jsNote: "console.log(...) fügt automatisch einen Zeilenumbruch hinzu.", cNote: "printf(\"...\\n\") erfordert ein explizites \\n für eine neue Zeile." },
+              { aspect: "Einstiegspunkt", jsNote: "Keine Pflichtfunktion main() nötig.", cNote: "Startet immer in int main() und endet mit return 0;." },
+              { aspect: "Semikolon", jsNote: "In den meisten Zeilen optional.", cNote: "Am Ende jeder Anweisung zwingend erforderlich." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 01: PulseGrid System-Boot",
+            prompt: "Vervollständige das C-Programm so, dass genau diese zwei Zeilen im Linux-Terminal ausgegeben werden:\n1) PulseGrid System online\n2) FPS: 60",
+            expectedOutput: "PulseGrid System online\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"PulseGrid System online\\n\");\n  // Gib darunter \"FPS: 60\" mit Zeilenumbruch aus\n  \n  return 0;\n}",
+            hint: "Füge printf(\"FPS: 60\\n\"); direkt vor return 0; ein und beende die Zeile mit einem Semikolon (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Strikte Datentypen",
+          shortTitle: "Datentypen",
+          subtitle: "int, float und char im Vergleich zu JavaScript let und const",
+          xp: 150,
+          conceptSummary: "In JavaScript kann eine let-Variable erst eine Zahl und später Text speichern. In C musst du den genauen Speicherbedarf festlegen, indem du den Typ vor dem Namen angibst: int (Ganzzahlen), float (Kommazahlen) oder char (ein Zeichen in einfachen Anführungszeichen). Für printf nutzt du Platzhalter wie %d, %.2f oder %c.",
+          keyTakeaways: [
+            "int speichert Ganzzahlen (z. B. int leben = 3;). Ausgabe mit %d.",
+            "float speichert Dezimalzahlen (z. B. float preis = 2.50;). Ausgabe mit %f oder %.2f.",
+            "char speichert ein einzelnes Zeichen in einfachen Anführungszeichen (z. B. char rang = 'S';). Ausgabe mit %c.",
+            "const ergänzt in C den Typ (const int MAX = 100;), statt ihn zu ersetzen."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: dynamische Typisierung\nlet leben = 3;\nlet preis = 2.5;\nconst rang = \"S\";\n\nconsole.log(`Leben: ${leben}, Preis: ${preis}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int leben = 3;\n  float preis = 2.50;\n  const char rang = 'S';\n\n  printf(\"Leben: %d, Preis: %.2f, Rang: %c\\n\", leben, preis, rang);\n  return 0;\n}",
+            differences: [
+              { aspect: "Deklaration", jsNote: "let / const leiten den Typ automatisch ab.", cNote: "int, float oder char legen den reservierten Speicher fest." },
+              { aspect: "Interpolation", jsNote: "Template Strings mit `${variable}`.", cNote: "Platzhalter in Reihenfolge: %d (int), %.2f (float), %c (char)." },
+              { aspect: "Anführungszeichen", jsNote: "\"S\" und 'S' sind gleich.", cNote: "'S' ist ein einzelner char; \"text\" ist ein String." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 02: Arcade Snack-Kasse",
+            prompt: "Deklariere eine Ganzzahl int menge = 3; und eine Dezimalzahl float preis = 2.50;. Berechne float gesamt = menge * preis; und gib exakt aus:\nGesamt Snacks: 7.50",
+            expectedOutput: "Gesamt Snacks: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int menge = 3;\n  float preis = 2.50;\n  // Berechne gesamt und gib es mit %.2f aus\n  \n  return 0;\n}",
+            hint: "Deklariere float gesamt = menge * preis; und nutze printf(\"Gesamt Snacks: %.2f\\n\", gesamt);."
+          }
+        },
+        {
+          id: 3,
+          title: "Bedingungen & Logik",
+          shortTitle: "Bedingungen",
+          subtitle: "if, else if, else und logische Operatoren (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "Die Struktur if / else if / else in C ist identisch zu JavaScript, ebenso && (UND), || (ODER) und ! (NICHT). Der Hauptunterschied: In C gibt es kein === oder !==. Du vergleichst immer mit == und !=, und statt nativer Booleans nutzt man 1 (wahr) und 0 (falsch).",
+          keyTakeaways: [
+            "Nutze == und != für Vergleiche (niemals === oder !==).",
+            "0 entspricht false und jede Zahl ungleich 0 (wie 1) ist true.",
+            "&& (AND), || (OR) und ! (NOT) funktionieren exakt wie in JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energie = 35;\nlet schild = true;\n\nif (energie >= 50 && schild === true) {\n  console.log(\"Schild Maximum\");\n} else if (energie >= 20) {\n  console.log(\"Schild Stabil\");\n} else {\n  console.log(\"Kritischer Alarm\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energie = 35;\n  int schild = 1;\n\n  if (energie >= 50 && schild == 1) {\n    printf(\"Schild Maximum\\n\");\n  } else if (energie >= 20) {\n    printf(\"Schild Stabil\\n\");\n  } else {\n    printf(\"Kritischer Alarm\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Gleichheit", jsNote: "=== und !== werden empfohlen.", cNote: "Es gibt nur == und != (Typen sind bereits strikt)." },
+              { aspect: "Booleans", jsNote: "true und false sind Schlüsselwörter.", cNote: "In Basis-C nutzt man int (1 für true, 0 für false)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 03: Schild-Diagnose",
+            prompt: "Behalte int energie = 35; und int schild = 1; bei und schreibe if / else if / else, um \"Schild Maximum\" bei energie >= 50 && schild == 1, \"Schild Stabil\" bei energie >= 20 oder sonst \"Kritischer Alarm\" auszugeben.",
+            expectedOutput: "Schild Stabil",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energie = 35;\n  int schild = 1;\n\n  if (energie >= 50 && schild == 1) {\n    printf(\"Schild Maximum\\n\");\n  }\n  // Füge hier else if (energie >= 20) und else hinzu\n\n  return 0;\n}",
+            hint: "Nutze else if (energie >= 20) { printf(\"Schild Stabil\\n\"); } gefolgt von else { printf(\"Kritischer Alarm\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "for- und while-Schleifen",
+          shortTitle: "Schleifen",
+          subtitle: "Aktionen mit strikt typisierten Zählern in C wiederholen",
+          xp: 200,
+          conceptSummary: "for- und while-Schleifen folgen in C derselben Logik wie in JavaScript. Der entscheidende Unterschied liegt im for-Kopf: Statt for (let i = 1; ...) musst du den Typ des Zählers mit int angeben: for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "Deklariere den Zähler in for mit int: for (int i = 1; i <= 4; i++).",
+            "while (bedingung) { ... } wird genauso geschrieben wie in JavaScript.",
+            "Vergiss nicht, den Zähler in while zu aktualisieren, um Endlosschleifen zu vermeiden."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Welle \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Welle %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Schleifenvariable", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) mit explizitem int-Typ." },
+              { aspect: "Verkettung", jsNote: "\"Welle \" + i verbindet Text und Zahl.", cNote: "Text kann in C nicht mit + addiert werden; nutze printf(\"Welle %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 04: Wellen-Generator",
+            prompt: "Nutze eine for- (oder while-) Schleife, um 4 nummerierte Wellen von 1 bis 4 auszugeben:\nWelle 1\nWelle 2\nWelle 3\nWelle 4",
+            expectedOutput: "Welle 1\nWelle 2\nWelle 3\nWelle 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Schreibe eine for-Schleife von i = 1 bis i <= 4\n  \n  return 0;\n}",
+            hint: "Schreibe: for (int i = 1; i <= 4; i++) { printf(\"Welle %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Funktionen in C",
+          shortTitle: "Funktionen",
+          subtitle: "Rückgabetyp und jeden Parametertyp deklarieren",
+          xp: 250,
+          conceptSummary: "In JavaScript schreibst du function addieren(a, b) ohne Typangaben. In C muss der Compiler wissen, was die Funktion zurückgibt und welchen Typ jeder Parameter hat. Außerdem müssen Funktionen oberhalb von int main() stehen, damit main sie kennt.",
+          keyTakeaways: [
+            "Ersetze das Wort function durch den Rückgabetyp (int, float oder void ohne Rückgabe).",
+            "Jeder Parameter trägt seinen Typ: int addieren(int a, int b).",
+            "Definiere Funktionen über int main(), um sie in main aufrufen zu können."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction addieren(a, b) {\n  return a + b;\n}\n\nlet gesamt = addieren(10, 5);\nconsole.log(gesamt);",
+            cCode: "#include <stdio.h>\n\nint addieren(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int gesamt = addieren(10, 5);\n  printf(\"%d\\n\", gesamt);\n  return 0;\n}",
+            differences: [
+              { aspect: "Funktionssignatur", jsNote: "function addieren(a, b) ohne Typen.", cNote: "int addieren(int a, int b) definiert Rückgabe und Argumente." },
+              { aspect: "Reihenfolge", jsNote: "Hoisting: Aufruf vor Definition möglich.", cNote: "Muss über main() stehen (oder per Prototyp deklariert werden)." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 05: Turm-Schaden",
+            prompt: "Erstelle über main() eine Funktion int berechneSchaden(int basis, int multiplikator), die basis * multiplikator zurückgibt. Rufe sie in main() mit (15, 3) auf und gib aus:\nTurm Schaden: 45",
+            expectedOutput: "Turm Schaden: 45",
+            starterCode: "#include <stdio.h>\n\n// Definiere hier: int berechneSchaden(int basis, int multiplikator)\n\n\nint main() {\n  int schaden = berechneSchaden(15, 3);\n  printf(\"Turm Schaden: %d\\n\", schaden);\n  return 0;\n}",
+            hint: "Schreibe über main(): int berechneSchaden(int basis, int multiplikator) { return basis * multiplikator; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Speicher & Zeiger (* und &)",
+          shortTitle: "Zeiger",
+          subtitle: "Speicheradressen (&) und Direktzugriff (*) verstehen",
+          xp: 300,
+          conceptSummary: "In JavaScript werden Objekte unsichtbar per Referenz übergeben. In C kontrollierst du den Arbeitsspeicher direkt. Stell dir eine Variable als Schließfach mit einer Zahl vor: & liefert die physische Adresse des Fachs (z. B. 0x7ffd4000), und ein Zeiger (int *ptr) speichert diese Adresse, um den Originalwert über *ptr zu lesen oder zu ändern.",
+          keyTakeaways: [
+            "&variable bedeutet „die Speicheradresse, an der diese Variable liegt“.",
+            "int *ptr deklariert einen Zeiger: eine Variable für eine Adresse statt einer Zahl.",
+            "*ptr = 100 greift auf diese Adresse zu und ändert den Originalwert im RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: implizite Referenz\nlet spieler = { leben: 40 };\nlet ref = spieler;\nref.leben = 100;\nconsole.log(\"Leben:\", spieler.leben);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int leben = 40;\n  int *ptr = &leben; // Speichert Adresse von leben\n  *ptr = 100;        // Ändert leben im Speicher\n\n  printf(\"Leben: %d\\n\", leben);\n  return 0;\n}",
+            differences: [
+              { aspect: "Referenz erhalten", jsNote: "Nur Objekte/Arrays werden automatisch referenziert.", cNote: "&leben liefert die Adresse jeder beliebigen Variable." },
+              { aspect: "Wert fernändern", jsNote: "ref.leben = 100 ändert das Originalobjekt.", cNote: "*ptr = 100 schreibt direkt an diese RAM-Adresse." }
+            ]
+          },
+          challenge: {
+            title: "Challenge 06: Direkte RAM-Heilung",
+            prompt: "Deklariere int leben = 40;, erstelle einen Zeiger int *ptr = &leben;, ändere den Wert über den Zeiger auf 100 (*ptr = 100;) und gib aus:\nAktuelles Leben: 100",
+            expectedOutput: "Aktuelles Leben: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int leben = 40;\n  // Erstelle int *ptr = &leben; und setze *ptr = 100;\n  \n\n  printf(\"Aktuelles Leben: %d\\n\", leben);\n  return 0;\n}",
+            hint: "Schreibe: int *ptr = &leben; in eine Zeile und *ptr = 100; in die nächste. Dann kompilieren und ausführen."
+          }
+        }
+      ],
+      it: [
+        {
+          id: 1,
+          title: "Struttura base in C",
+          shortTitle: "Struttura",
+          subtitle: "#include <stdio.h>, int main(), printf() e il punto e virgola ;",
+          xp: 100,
+          conceptSummary: "In JavaScript scrivi codice libero e il browser o Node lo esegue riga per riga. In C ogni programma va prima compilato e richiede una struttura obbligatoria: importare la libreria di input/output (#include <stdio.h>), definire il punto di ingresso int main() e chiudere ogni istruzione con punto e virgola (;).",
+          keyTakeaways: [
+            "#include <stdio.h> abilita printf() per stampare in console.",
+            "int main() { ... } è la funzione obbligatoria da cui parte il programma.",
+            "printf(\"testo\\n\") sostituisce console.log(). \\n aggiunge un a capo manuale.",
+            "Il punto e virgola (;) alla fine di ogni istruzione è obbligatorio al 100%."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: diretto e flessibile\nconsole.log(\"Ciao PulseGrid\");\nconsole.log(\"Motore pronto\");",
+            cCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Ciao PulseGrid\\n\");\n  printf(\"Motore pronto\\n\");\n  return 0;\n}",
+            differences: [
+              { aspect: "Stampa in console", jsNote: "console.log(...) aggiunge un a capo automatico.", cNote: "printf(\"...\\n\") richiede \\n esplicito per andare a capo." },
+              { aspect: "Punto di ingresso", jsNote: "Nessuna funzione main() obbligatoria.", cNote: "Parte sempre in int main() e termina con return 0;." },
+              { aspect: "Punto e virgola", jsNote: "Opzionale nella maggior parte delle righe.", cNote: "Obbligatorio alla fine di ogni istruzione." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 01: Avvio Sistema PulseGrid",
+            prompt: "Completa il programma in C per stampare esattamente queste due righe nel terminale Linux:\n1) Sistema PulseGrid online\n2) FPS: 60",
+            expectedOutput: "Sistema PulseGrid online\nFPS: 60",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  printf(\"Sistema PulseGrid online\\n\");\n  // Stampa sotto \"FPS: 60\" con a capo\n  \n  return 0;\n}",
+            hint: "Aggiungi printf(\"FPS: 60\\n\"); subito prima di return 0; e chiudi la riga con punto e virgola (;)."
+          }
+        },
+        {
+          id: 2,
+          title: "Tipi di dati rigorosi",
+          shortTitle: "Tipi",
+          subtitle: "int, float e char rispetto a let e const di JavaScript",
+          xp: 150,
+          conceptSummary: "In JavaScript una variabile let può contenere prima un numero e poi un testo. In C devi riservare la dimensione esatta di memoria dichiarando il tipo prima del nome: int (interi), float (decimali) o char (un carattere tra apici singoli). Per mostrarli in printf usi segnaposto come %d, %.2f o %c.",
+          keyTakeaways: [
+            "int memorizza numeri interi (es: int vite = 3;). Si stampa con %d.",
+            "float memorizza decimali (es: float prezzo = 2.50;). Si stampa con %f o %.2f.",
+            "char memorizza un solo carattere tra apici singoli (es: char rango = 'S';). Si stampa con %c.",
+            "const in C accompagna il tipo (const int MAX = 100;), non lo sostituisce."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: tipizzazione dinamica\nlet vite = 3;\nlet prezzo = 2.5;\nconst rango = \"S\";\n\nconsole.log(`Vite: ${vite}, Prezzo: ${prezzo}`);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vite = 3;\n  float prezzo = 2.50;\n  const char rango = 'S';\n\n  printf(\"Vite: %d, Prezzo: %.2f, Rango: %c\\n\", vite, prezzo, rango);\n  return 0;\n}",
+            differences: [
+              { aspect: "Dichiarazione", jsNote: "let / const deducono il tipo automaticamente.", cNote: "int, float o char definiscono quanta memoria riservare." },
+              { aspect: "Interpolazione", jsNote: "Template string con `${variabile}`.", cNote: "Segnaposto in ordine: %d (int), %.2f (float), %c (char)." },
+              { aspect: "Virgolette", jsNote: "\"S\" e 'S' sono uguali.", cNote: "'S' è un singolo char; \"testo\" è una stringa." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 02: Cassa Snack dell'Arcade",
+            prompt: "Dichiara un intero int quantita = 3; e un decimale float prezzo = 2.50;. Calcola float totale = quantita * prezzo; e stampa esattamente:\nTotale snack: 7.50",
+            expectedOutput: "Totale snack: 7.50",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int quantita = 3;\n  float prezzo = 2.50;\n  // Calcola totale e stampalo con %.2f\n  \n  return 0;\n}",
+            hint: "Dichiara float totale = quantita * prezzo; poi usa printf(\"Totale snack: %.2f\\n\", totale);."
+          }
+        },
+        {
+          id: 3,
+          title: "Condizionali e logica",
+          shortTitle: "Condizionali",
+          subtitle: "if, else if, else e operatori logici (&&, ||, ==)",
+          xp: 150,
+          conceptSummary: "La struttura if / else if / else in C è identica a JavaScript, così come gli operatori && (E), || (O) e ! (NON). La differenza chiave è che in C non esistono === o !==: confronti sempre con == e !=, e al posto dei booleani nativi usi 1 (vero) e 0 (falso).",
+          keyTakeaways: [
+            "Usa == e != per confrontare (mai === o !==).",
+            "0 equivale a false e qualsiasi numero diverso da 0 (come 1) è true.",
+            "&& (AND), || (OR) e ! (NOT) funzionano esattamente come in JavaScript."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nlet energia = 35;\nlet scudo = true;\n\nif (energia >= 50 && scudo === true) {\n  console.log(\"Scudo Massimo\");\n} else if (energia >= 20) {\n  console.log(\"Scudo Stabile\");\n} else {\n  console.log(\"Allerta Critica\");\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int scudo = 1;\n\n  if (energia >= 50 && scudo == 1) {\n    printf(\"Scudo Massimo\\n\");\n  } else if (energia >= 20) {\n    printf(\"Scudo Stabile\\n\");\n  } else {\n    printf(\"Allerta Critica\\n\");\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Uguaglianza", jsNote: "Si consigliano === e !==.", cNote: "Esistono solo == e != (i tipi sono già rigorosi)." },
+              { aspect: "Booleani", jsNote: "true e false sono parole chiave native.", cNote: "In C base si usa int (1 per true, 0 per false)." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 03: Diagnostica Scudo",
+            prompt: "Mantenendo int energia = 35; e int scudo = 1;, scrivi if / else if / else per stampare \"Scudo Massimo\" se energia >= 50 && scudo == 1, \"Scudo Stabile\" se energia >= 20, oppure \"Allerta Critica\" negli altri casi.",
+            expectedOutput: "Scudo Stabile",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int energia = 35;\n  int scudo = 1;\n\n  if (energia >= 50 && scudo == 1) {\n    printf(\"Scudo Massimo\\n\");\n  }\n  // Aggiungi qui else if (energia >= 20) e else\n\n  return 0;\n}",
+            hint: "Usa else if (energia >= 20) { printf(\"Scudo Stabile\\n\"); } seguito da else { printf(\"Allerta Critica\\n\"); }."
+          }
+        },
+        {
+          id: 4,
+          title: "Cicli for e while",
+          shortTitle: "Cicli",
+          subtitle: "Ripeti azioni controllando contatori rigorosi in C",
+          xp: 200,
+          conceptSummary: "I cicli for e while in C hanno la stessa logica di JavaScript. L'unico cambiamento chiave è nell'intestazione del for: invece di scrivere for (let i = 1; ...), devi dichiarare il tipo del contatore con int: for (int i = 1; i <= 4; i++).",
+          keyTakeaways: [
+            "Nel for dichiara l'indice con int: for (int i = 1; i <= 4; i++).",
+            "while (condizione) { ... } si scrive esattamente come in JavaScript.",
+            "Ricorda di aggiornare il contatore dentro while per evitare cicli infiniti."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Ondata \" + i);\n}",
+            cCode: "#include <stdio.h>\n\nint main() {\n  for (int i = 1; i <= 3; i++) {\n    printf(\"Ondata %d\\n\", i);\n  }\n  return 0;\n}",
+            differences: [
+              { aspect: "Variabile del ciclo", jsNote: "for (let i = 1; ...)", cNote: "for (int i = 1; ...) con tipo int esplicito." },
+              { aspect: "Concatenazione", jsNote: "\"Ondata \" + i unisce testo e numero.", cNote: "In C non si somma testo con +; usa printf(\"Ondata %d\\n\", i)." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 04: Generatore di Ondate",
+            prompt: "Usa un ciclo for (o while) per stampare 4 ondate numerate da 1 a 4:\nOndata 1\nOndata 2\nOndata 3\nOndata 4",
+            expectedOutput: "Ondata 1\nOndata 2\nOndata 3\nOndata 4",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  // Scrivi un ciclo for da i = 1 a i <= 4\n  \n  return 0;\n}",
+            hint: "Scrivi: for (int i = 1; i <= 4; i++) { printf(\"Ondata %d\\n\", i); }"
+          }
+        },
+        {
+          id: 5,
+          title: "Funzioni in C",
+          shortTitle: "Funzioni",
+          subtitle: "Dichiara il tipo di ritorno e il tipo di ogni parametro",
+          xp: 250,
+          conceptSummary: "In JavaScript dichiari function somma(a, b) senza specificare i tipi. In C il compilatore deve sapere cosa restituisce la funzione e che tipo riceve ogni parametro. Inoltre, le funzioni vanno scritte sopra int main() così main sa che esistono.",
+          keyTakeaways: [
+            "Sostituisci la parola function con il tipo restituito (int, float o void se non restituisce nulla).",
+            "Ogni parametro ha il suo tipo: int somma(int a, int b).",
+            "Definisci le funzioni sopra int main() per poterle invocare in main."
+          ],
+          comparator: {
+            jsCode: "// JavaScript\nfunction somma(a, b) {\n  return a + b;\n}\n\nlet totale = somma(10, 5);\nconsole.log(totale);",
+            cCode: "#include <stdio.h>\n\nint somma(int a, int b) {\n  return a + b;\n}\n\nint main() {\n  int totale = somma(10, 5);\n  printf(\"%d\\n\", totale);\n  return 0;\n}",
+            differences: [
+              { aspect: "Firma della funzione", jsNote: "function somma(a, b) senza tipi.", cNote: "int somma(int a, int b) definisce ritorno e argomenti." },
+              { aspect: "Ordine nel file", jsNote: "Hoisting: puoi chiamarla prima di definirla.", cNote: "Va dichiarata sopra main() (o con un prototipo)." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 05: Danno Torretta",
+            prompt: "Crea una funzione int calcolaDanno(int base, int moltiplicatore) sopra main() che restituisca base * moltiplicatore. In main(), chiamala con (15, 3) e stampa:\nDanno torretta: 45",
+            expectedOutput: "Danno torretta: 45",
+            starterCode: "#include <stdio.h>\n\n// Definisci qui: int calcolaDanno(int base, int moltiplicatore)\n\n\nint main() {\n  int danno = calcolaDanno(15, 3);\n  printf(\"Danno torretta: %d\\n\", danno);\n  return 0;\n}",
+            hint: "Sopra main() scrivi: int calcolaDanno(int base, int moltiplicatore) { return base * moltiplicatore; }"
+          }
+        },
+        {
+          id: 6,
+          title: "Memoria e Puntatori (* e &)",
+          shortTitle: "Puntatori",
+          subtitle: "Comprendi indirizzi di memoria (&) e accesso diretto (*)",
+          xp: 300,
+          conceptSummary: "In JavaScript gli oggetti passano per riferimento in modo invisibile. In C hai il controllo esplicito della RAM. Immagina una variabile come un armadietto con un numero dentro: l'operatore & ottiene l'indirizzo fisico dell'armadietto (es. 0x7ffd4000), e un puntatore (int *ptr) salva quell'indirizzo per leggere o modificare il valore originale tramite *ptr.",
+          keyTakeaways: [
+            "&variabile significa \"l'indirizzo di memoria dove vive questa variabile\".",
+            "int *ptr dichiara un puntatore: una variabile che contiene un indirizzo, non un numero.",
+            "*ptr = 100 accede a quell'indirizzo e modifica il valore originale in RAM."
+          ],
+          comparator: {
+            jsCode: "// JavaScript: riferimento implicito\nlet giocatore = { vita: 40 };\nlet ref = giocatore;\nref.vita = 100;\nconsole.log(\"Vita:\", giocatore.vita);",
+            cCode: "#include <stdio.h>\n\nint main() {\n  int vita = 40;\n  int *ptr = &vita; // Salva l'indirizzo di vita\n  *ptr = 100;       // Modifica vita in memoria\n\n  printf(\"Vita: %d\\n\", vita);\n  return 0;\n}",
+            differences: [
+              { aspect: "Ottenere riferimento", jsNote: "Solo oggetti/array vengono referenziati automaticamente.", cNote: "&vita ottiene l'indirizzo di qualsiasi variabile." },
+              { aspect: "Modificare valore remoto", jsNote: "ref.vita = 100 modifica l'oggetto originale.", cNote: "*ptr = 100 scrive direttamente a quell'indirizzo RAM." }
+            ]
+          },
+          challenge: {
+            title: "Sfida 06: Cura Diretta in RAM",
+            prompt: "Dichiara int vita = 40;, crea un puntatore int *ptr = &vita;, cambia il valore a 100 tramite il puntatore (*ptr = 100;) e stampa:\nVita attuale: 100",
+            expectedOutput: "Vita attuale: 100",
+            starterCode: "#include <stdio.h>\n\nint main() {\n  int vita = 40;\n  // Crea int *ptr = &vita; e imposta *ptr = 100;\n  \n\n  printf(\"Vita attuale: %d\\n\", vita);\n  return 0;\n}",
+            hint: "Scrivi: int *ptr = &vita; su una riga e *ptr = 100; su quella successiva. Poi compila ed esegui."
+          }
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'pulsegrid_c_academy_standalone_v1';
+    const LANG_KEY = 'pulsegrid_c_academy_lang_v1';
+
+    function detectInitialLang() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('lang');
+        if (q && UI_STRINGS[q]) return q;
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang && UI_STRINGS[savedLang]) return savedLang;
+        const nav = (navigator.language || 'es').slice(0, 2).toLowerCase();
+        if (UI_STRINGS[nav]) return nav;
+      } catch {}
+      return 'es';
+    }
+
+    let state = { currentId: 1, completed: [], xp: 0, drafts: {}, lang: detectInitialLang() };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && Array.isArray(saved.completed)) {
+        const detected = detectInitialLang();
+        state = Object.assign(state, saved);
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('lang') && UI_STRINGS[params.get('lang')]) {
+          state.lang = params.get('lang');
+        } else if (!state.lang || !UI_STRINGS[state.lang]) {
+          state.lang = detected;
+        }
+      }
+    } catch {}
+
+    let lastRunResult = null;
+    let hintVisible = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(LANG_KEY, state.lang);
+      } catch {}
+    }
+
+    function getUi() {
+      return UI_STRINGS[state.lang] || UI_STRINGS.es;
+    }
+
+    function getLessons() {
+      return LESSONS_BY_LANG[state.lang] || LESSONS_BY_LANG.es;
+    }
+
+    function runMiniC(source) {
+      const ui = getUi();
+      const rawLines = source.split('\n');
+      const errors = [];
+      let hasInclude = false;
+      const cleanLines = rawLines.map((line) => {
+        let l = line.replace(/\/\/.*$/, '');
+        if (/^\s*#\s*include\s*<\s*stdio\.h\s*>/.test(l)) { hasInclude = true; return ''; }
+        if (/^\s*#/.test(l)) return '';
+        return l;
+      });
+      const cleaned = cleanLines.join('\n');
+
+      let balance = 0;
+      for (let i = 0; i < cleanLines.length; i++) {
+        for (const ch of cleanLines[i]) {
+          if (ch === '{') balance++;
+          if (ch === '}') balance--;
+        }
+        if (/\bconsole\.log\b/.test(cleanLines[i])) {
+          errors.push({ line: i + 1, msg: "error: 'console' undeclared", help: ui.errors.consoleLog });
+        }
+        if (/\b(let|var)\s+/.test(cleanLines[i])) {
+          errors.push({ line: i + 1, msg: "error: unknown type name 'let'/'var'", help: ui.errors.letVar });
+        }
+        if (/===|!==/.test(cleanLines[i])) {
+          errors.push({ line: i + 1, msg: "error: expected expression before '='", help: ui.errors.tripleEq });
+        }
+      }
+      if (balance !== 0) {
+        errors.push({ line: rawLines.length, msg: "error: expected '}' at end of input", help: ui.errors.braces });
+      }
+      if (/\bprintf\s*\(/.test(cleaned) && !hasInclude) {
+        errors.push({ line: 1, msg: "error: implicit declaration of function 'printf'", help: ui.errors.stdio });
+      }
+      if (!/int\s+main\s*\(/.test(cleaned)) {
+        errors.push({ line: 1, msg: "ld: undefined reference to 'main'", help: ui.errors.mainMissing });
+      }
+
+      for (let i = 0; i < cleanLines.length; i++) {
+        const t = cleanLines[i].trim();
+        if (!t || t.startsWith('#') || t.endsWith('{') || t.endsWith('}') || t.endsWith(';') || /^(if|else|for|while)\b/.test(t) || /^\w+\s+\w+\s*\([^)]*\)\s*$/.test(t)) continue;
+        if (/^(int|float|char|return|printf|\*?[a-zA-Z_]\w*\s*=)/.test(t)) {
+          errors.push({ line: i + 1, msg: "error: expected ';' before next statement", help: ui.errors.semicolon(i + 1) });
+        }
+      }
+
+      if (errors.length > 0) return { success: false, errors, output: '' };
+
+      try {
+        let jsCode = cleaned;
+        const ptrTargets = {};
+        jsCode = jsCode.replace(/int\s*\*\s*([a-zA-Z_]\w*)\s*=\s*&([a-zA-Z_]\w*)\s*;/g, (_, p, v) => {
+          ptrTargets[p] = v;
+          return 'let ' + p + ' = { get: () => ' + v + ', set: (val) => { ' + v + ' = val; } };';
+        });
+        for (const p of Object.keys(ptrTargets)) {
+          jsCode = jsCode.replace(new RegExp('\\*' + p + '\\s*=\\s*([^;]+);', 'g'), p + '.set($1);');
+          jsCode = jsCode.replace(new RegExp('\\*' + p + '\\b', 'g'), p + '.get()');
+        }
+        jsCode = jsCode.replace(/\b(?:int|float|double|char|void)\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*\{/g, (_, fname, params) => {
+          const cleanParams = params.split(',').map(p => p.trim().split(/\s+/).pop() || '').filter(Boolean).join(', ');
+          return 'function ' + fname + '(' + cleanParams + ') {';
+        });
+        jsCode = jsCode.replace(/\b(?:const\s+)?(?:int|float|double|char)\s+/g, 'let ');
+        let out = '';
+        function __printf(fmt) {
+          const args = Array.prototype.slice.call(arguments, 1);
+          let idx = 0;
+          out += String(fmt).replace(/%(\.\d+)?[difcs]/g, (m, prec) => {
+            const v = args[idx++];
+            if (m.endsWith('f')) return Number(v).toFixed(prec ? parseInt(prec.slice(1), 10) : 6);
+            if (m.endsWith('d') || m.endsWith('i')) return String(Math.trunc(Number(v)));
+            return String(v);
+          });
+        }
+        jsCode = jsCode.replace(/\bprintf\s*\(/g, '__printf(');
+        const fn = new Function('__printf', jsCode + '\nreturn typeof main === "function" ? main() : 0;');
+        fn(__printf);
+        return { success: true, errors: [], output: out };
+      } catch (e) {
+        return { success: false, errors: [{ line: 1, msg: 'error: ' + e.message, help: ui.errors.syntaxFallback }], output: '' };
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function updateGutter() {
+      const ed = document.getElementById('editor');
+      const count = ed.value.split('\n').length;
+      document.getElementById('gutter').innerHTML = Array.from({ length: count }, (_, i) => i + 1).join('<br>');
+    }
+
+    function renderTerminalIdle() {
+      const ui = getUi();
+      document.getElementById('gccBadge').textContent = ui.gccReady;
+      document.getElementById('gccBadge').style.color = 'var(--text-muted)';
+      document.getElementById('terminal').innerHTML =
+        '<div style="color:#64748b;">dev@pulsegrid:~/c-lab$ gcc main.c -o app && ./app</div>' +
+        '<div style="margin-top:8px;color:#94a3b8;">' + escapeHtml(ui.terminalIdle) + '</div>';
+    }
+
+    function render() {
+      const ui = getUi();
+      const lessons = getLessons();
+      const lesson = lessons.find(l => l.id === state.currentId) || lessons[0];
+      const totalXp = lessons.reduce((s, l) => s + l.xp, 0);
+
+      document.documentElement.lang = state.lang;
+      document.title = ui.pageTitle;
+      document.getElementById('langSelect').value = state.lang;
+      document.getElementById('langLabel').textContent = ui.langLabel;
+      document.getElementById('resetProgressBtn').textContent = ui.resetProgress;
+      document.getElementById('compTitle').textContent = ui.compTitle;
+      document.getElementById('cColLabel').textContent = ui.cColLabel;
+      document.getElementById('expectedOutLabel').textContent = ui.expectedOutLabel;
+      document.getElementById('resetCodeBtn').textContent = ui.resetCodeBtn;
+      document.getElementById('runBtn').textContent = ui.runBtn;
+      document.getElementById('terminalTitle').textContent = ui.terminalTitle;
+
+      document.getElementById('progressSummary').innerHTML =
+        state.completed.length + ' / ' + lessons.length + ' ' + escapeHtml(ui.lessonsWord) + ' · <strong>' + state.xp + ' / ' + totalXp + ' XP</strong>';
+
+      const bar = document.getElementById('lessonBar');
+      bar.innerHTML = lessons.map(l => {
+        const active = l.id === lesson.id ? ' active' : '';
+        const done = state.completed.includes(l.id) ? ' done' : '';
+        const check = state.completed.includes(l.id) ? ' ✓' : '';
+        return '<button class="lesson-tab' + active + done + '" onclick="selectLesson(' + l.id + ')">' +
+          '<div style="font-size:0.72rem;color:#64748b;">' + escapeHtml(ui.lessonPrefix) + l.id + ' · ' + l.xp + ' XP' + check + '</div>' +
+          '<div style="font-weight:600;margin-top:2px;">' + escapeHtml(l.shortTitle) + '</div></button>';
+      }).join('');
+
+      document.getElementById('lessonSubtitle').textContent = ui.lessonPrefix + lesson.id + ' · ' + lesson.subtitle;
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonXp').textContent = '+' + lesson.xp + ' XP';
+      document.getElementById('lessonDesc').textContent = lesson.conceptSummary;
+      document.getElementById('lessonPoints').innerHTML = lesson.keyTakeaways.map(k => '<li>' + escapeHtml(k) + '</li>').join('');
+      document.getElementById('jsCode').textContent = lesson.comparator.jsCode;
+      document.getElementById('cCode').textContent = lesson.comparator.cCode;
+      document.getElementById('diffList').innerHTML = lesson.comparator.differences.map(d =>
+        '<div style="margin-bottom:6px;"><strong style="color:var(--neon-blue)">' + escapeHtml(d.aspect) + ':</strong> JS: ' + escapeHtml(d.jsNote) + ' | <span style="color:var(--phosphor-green)">C:</span> ' + escapeHtml(d.cNote) + '</div>'
+      ).join('');
+      document.getElementById('challengeTitle').textContent = lesson.challenge.title;
+      document.getElementById('challengePrompt').textContent = lesson.challenge.prompt;
+      document.getElementById('expectedOut').textContent = lesson.challenge.expectedOutput;
+      document.getElementById('challengeStatus').textContent = state.completed.includes(lesson.id) ? ui.statusDone : ui.statusPending;
+      document.getElementById('challengeStatus').style.color = state.completed.includes(lesson.id) ? 'var(--phosphor-green)' : 'var(--text-muted)';
+      document.getElementById('hintBox').textContent = ui.hintPrefix + lesson.challenge.hint;
+      document.getElementById('hintBox').style.display = hintVisible ? 'block' : 'none';
+      document.getElementById('hintBtn').textContent = hintVisible ? ui.hintBtnHide : ui.hintBtnShow;
+
+      const ed = document.getElementById('editor');
+      ed.value = state.drafts[lesson.id] || lesson.challenge.starterCode;
+      updateGutter();
+
+      if (!lastRunResult) renderTerminalIdle();
+    }
+
+    window.selectLesson = function(id) {
+      state.currentId = id;
+      hintVisible = false;
+      lastRunResult = null;
+      saveState();
+      render();
+    };
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      const nextLang = e.target.value;
+      if (!UI_STRINGS[nextLang]) return;
+      state.lang = nextLang;
+      lastRunResult = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById('editor').addEventListener('input', (e) => {
+      state.drafts[state.currentId] = e.target.value;
+      saveState();
+      updateGutter();
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      hintVisible = !hintVisible;
+      const ui = getUi();
+      const box = document.getElementById('hintBox');
+      box.style.display = hintVisible ? 'block' : 'none';
+      document.getElementById('hintBtn').textContent = hintVisible ? ui.hintBtnHide : ui.hintBtnShow;
+    });
+
+    document.getElementById('resetCodeBtn').addEventListener('click', () => {
+      const lessons = getLessons();
+      const lesson = lessons.find(l => l.id === state.currentId) || lessons[0];
+      delete state.drafts[state.currentId];
+      lastRunResult = null;
+      saveState();
+      document.getElementById('editor').value = lesson.challenge.starterCode;
+      updateGutter();
+      renderTerminalIdle();
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state = { currentId: 1, completed: [], xp: 0, drafts: {}, lang: state.lang };
+      hintVisible = false;
+      lastRunResult = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById('runBtn').addEventListener('click', () => {
+      const ui = getUi();
+      const lessons = getLessons();
+      const lesson = lessons.find(l => l.id === state.currentId) || lessons[0];
+      const code = document.getElementById('editor').value;
+      const res = runMiniC(code);
+      lastRunResult = res;
+      const term = document.getElementById('terminal');
+      const badge = document.getElementById('gccBadge');
+
+      if (!res.success) {
+        badge.textContent = ui.gccError;
+        badge.style.color = 'var(--error-red)';
+        term.innerHTML = '<div style="color:#64748b;">dev@pulsegrid:~/c-lab$ gcc main.c -o app && ./app</div>' +
+          res.errors.map(er =>
+            '<div class="err-box"><div style="color:var(--error-red);font-weight:700;">main.c:' + er.line + ': ' + escapeHtml(er.msg) + '</div>' +
+            '<div style="margin-top:6px;font-family:var(--font-sans);color:#fde68a;">' + escapeHtml(ui.howToFix) + escapeHtml(er.help) + '</div></div>'
+          ).join('');
+        return;
+      }
+
+      badge.textContent = ui.gccOk;
+      badge.style.color = 'var(--phosphor-green)';
+      const normOut = res.output.replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd()).join('\n').trim();
+      const validExpectedOutputs = Object.keys(LESSONS_BY_LANG).map(k => {
+        const l = LESSONS_BY_LANG[k].find(item => item.id === lesson.id);
+        return l ? l.challenge.expectedOutput.trim() : '';
+      }).filter(Boolean);
+      const passed = validExpectedOutputs.includes(normOut);
+
+      if (passed && !state.completed.includes(lesson.id)) {
+        state.completed.push(lesson.id);
+        state.xp += lesson.xp;
+        saveState();
+        render();
+      }
+
+      term.innerHTML = '<div style="color:#64748b;">dev@pulsegrid:~/c-lab$ gcc main.c -o app && ./app</div>' +
+        '<pre style="margin:12px 0;color:#6ee7b7;white-space:pre-wrap;">' + escapeHtml(res.output || ui.noOutput) + '</pre>' +
+        '<div class="ok-box" style="color:' + (passed ? '#a7f3d0' : '#bae6fd') + ';">' +
+        (passed ? escapeHtml(ui.challengePassed(lesson.xp)) : escapeHtml(ui.challengeMismatch)) +
+        '</div>';
+    });
+
+    render();
+  </script>
+</body>
+</html>

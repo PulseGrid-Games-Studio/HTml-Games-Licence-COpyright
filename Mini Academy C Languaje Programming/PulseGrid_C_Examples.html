@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseGrid C Academy - Menú Interactivo</title>
+<style>
+  :root {
+    --bg: #050a10;
+    --panel: #0d1622;
+    --cyan: #00ffff;
+    --cyan-dim: rgba(0, 255, 255, 0.15);
+    --text: #e2f1f8;
+    --green: #00ff88;
+    --red: #ff3b6b;
+  }
+  * { box-sizing: border-box; font-family: 'Courier New', monospace; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  header {
+    border-bottom: 2px solid var(--cyan);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 750px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-title {
+    flex: 1 1 280px;
+    text-align: left;
+  }
+  h1 { color: var(--cyan); margin: 0; font-size: 1.55rem; text-shadow: 0 0 8px var(--cyan); }
+  .subtitle { font-size: 0.85rem; opacity: 0.82; margin-top: 5px; }
+
+  .lang-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lang-label {
+    font-size: 0.8rem;
+    color: var(--cyan);
+    font-weight: bold;
+  }
+  .lang-select {
+    background: var(--panel);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+  }
+  .lang-select:focus-visible {
+    box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.45);
+  }
+  .lang-select option {
+    background: #08101a;
+    color: var(--text);
+  }
+
+  .menu {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 10px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: 0.2s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--cyan);
+    color: #000;
+    box-shadow: 0 0 12px var(--cyan);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 20px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.1);
+  }
+  .hidden { display: none; }
+
+  .func-item {
+    border-left: 3px solid var(--cyan);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 0 5px 5px 0;
+  }
+  .func-title { color: var(--cyan); font-weight: bold; font-size: 1.1rem; }
+  code {
+    background: #000;
+    color: var(--green);
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 5px;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    color: var(--cyan);
+    font-weight: bold;
+  }
+  .question-box { font-size: 1.15rem; margin-bottom: 15px; line-height: 1.4; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    background: #08101a;
+    color: var(--text);
+    border: 1px solid #2b4c65;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 1rem;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--cyan-dim); }
+  .opt-btn.correct { border-color: var(--green); background: rgba(0, 255, 136, 0.2); color: var(--green); }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(255, 59, 107, 0.2); color: var(--red); }
+
+  #feedback { margin-top: 15px; font-weight: bold; min-height: 24px; }
+  .next-btn {
+    margin-top: 15px;
+    background: var(--cyan);
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  @media (max-width: 600px) {
+    .header-title { text-align: center; }
+    header { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>[ PULSEGRID C ACADEMY ]</h1>
+    <div class="subtitle" id="subtitle">Manual Interactivo y Entrenamiento de Funciones en C</div>
+  </div>
+  <div class="lang-control">
+    <label for="lang-select" class="lang-label" id="lang-label">Idioma:</label>
+    <select id="lang-select" class="lang-select" aria-label="Language selector">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+      <option value="pt">Português</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+    </select>
+  </div>
+</header>
+
+<div class="menu">
+  <button class="tab-btn active" id="tab-guia" onclick="showTab('guia', this)">1. Guía de Funciones</button>
+  <button class="tab-btn" id="tab-quiz" onclick="showTab('quiz', this)">2. Reto de Preguntas</button>
+  <button class="tab-btn" id="tab-codigo" onclick="showTab('codigo', this)">3. Código Maestro</button>
+</div>
+
+<div id="guia" class="card">
+  <h2 id="guide-heading" style="color:var(--cyan); margin-top:0;">Piezas esenciales del lenguaje C</h2>
+  <div id="guide-list"></div>
+</div>
+
+<div id="quiz" class="card hidden">
+  <div class="stats">
+    <span id="q-progress">Pregunta 1 de 8</span>
+    <span id="q-score">Puntos: 0</span>
+  </div>
+  <div id="question-text" class="question-box"></div>
+  <div id="options-box" class="options"></div>
+  <div id="feedback"></div>
+  <button id="next-btn" class="next-btn hidden" onclick="nextQuestion()">Siguiente Pregunta &gt;&gt;</button>
+</div>
+
+<div id="codigo" class="card hidden">
+  <h2 id="code-heading" style="color:var(--cyan); margin-top:0;">Ejemplo listo para compilar con gcc</h2>
+  <p id="code-desc"></p>
+  <pre id="code-sample" style="background:#000; color:#00ff88; padding:15px; border-radius:5px; overflow-x:auto;"></pre>
+</div>
+
+<script>
+  const I18N = {
+    es: {
+      pageTitle: "PulseGrid C Academy - Menú Interactivo",
+      subtitle: "Manual Interactivo y Entrenamiento de Funciones en C",
+      langLabel: "Idioma:",
+      tabs: {
+        guia: "1. Guía de Funciones",
+        quiz: "2. Reto de Preguntas",
+        codigo: "3. Código Maestro"
+      },
+      guideHeading: "Piezas esenciales del lenguaje C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Carga la librería estándar de entrada y salida (<em>Standard Input/Output</em>). Sin ella, C no sabe qué son <code>printf</code> ni <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "Es el punto de arranque obligatorio. Cuando ejecutas tu programa en la terminal, el procesador entra directamente aquí."
+        },
+        {
+          title: "printf(\"texto %d\", variable);",
+          desc: "Imprime mensajes o valores en la pantalla de la terminal. Usa <code>%d</code> para mostrar números enteros y <code>\\n</code> para saltar de línea."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variable);",
+          desc: "Pide un dato por teclado al usuario y lo guarda en la dirección de memoria (<code>&amp;</code>) de una variable (parecido a <code>input()</code> en Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "Bucle repetitivo ideal para hacer <em>spawn</em> de números, enemigos u oleadas un número exacto de veces."
+        },
+        {
+          title: "return 0;",
+          desc: "Le avisa al sistema operativo (Linux) que el programa terminó sin errores."
+        }
+      ],
+      progressText: (c, total) => `Pregunta ${c} de ${total}`,
+      scoreText: (s) => `Puntos: ${s}`,
+      wrongPrefix: "Incorrecto. ",
+      nextBtn: "Siguiente Pregunta >>",
+      restartBtn: "Reiniciar Reto",
+      codeHeading: "Ejemplo listo para compilar con gcc",
+      codeDesc: "Guarda esto como <code>practica.c</code> y compílalo en tu terminal XFCE con <code>gcc practica.c -o practica &amp;&amp; ./practica</code>:",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int oleadas;\n    printf("=== SISTEMA PULSE-X ===\\n");\n    printf("Cuantas oleadas quieres generar?: ");\n    scanf("%d", &oleadas);\n\n    for (int i = 1; i <= oleadas; i++) {\n        printf("Spawneando oleada #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "¿Para qué sirve la línea #include <stdio.h> al inicio de un programa en C?",
+          opts: [
+            "Para pintar colores neón en la pantalla",
+            "Para importar las funciones básicas de entrada y salida como printf y scanf",
+            "Para cerrar el programa automáticamente"
+          ],
+          ans: 1,
+          exp: "¡Correcto! Sin <stdio.h>, el compilador gcc no reconoce printf ni scanf."
+        },
+        {
+          q: "¿Cuál es la función exacta de printf() en C?",
+          opts: [
+            "Mostrar texto y variables en la consola o terminal",
+            "Guardar un archivo en el disco duro",
+            "Generar números aleatorios"
+          ],
+          ans: 0,
+          exp: "¡Exacto! printf imprime mensajes formateados en la terminal."
+        },
+        {
+          q: "En scanf(\"%d\", &vida); ¿para qué sirve el símbolo & antes de la variable?",
+          opts: [
+            "Para sumar 1 a la vida",
+            "Para indicar la dirección exacta de memoria donde se guardará el número",
+            "Para comentar la línea"
+          ],
+          ans: 1,
+          exp: "¡Bien! El operador & entrega la dirección en memoria RAM de la variable."
+        },
+        {
+          q: "¿Qué función cumple int main() dentro de cualquier programa en C?",
+          opts: [
+            "Es solo un comentario decorativo",
+            "Es la función principal donde empieza a ejecutarse todo el programa",
+            "Sirve únicamente para crear bucles infinitos"
+          ],
+          ans: 1,
+          exp: "¡Así es! Todo programa en C arranca siempre dentro de main()."
+        },
+        {
+          q: "¿Para qué se usa el especificador %d dentro de un printf?",
+          opts: [
+            "Para insertar el valor de un número entero (int) dentro del texto",
+            "Para borrar la pantalla",
+            "Para detener el bucle for"
+          ],
+          ans: 0,
+          exp: "¡Correcto! %d actúa como marcador de posición para números enteros."
+        },
+        {
+          q: "¿Qué le indica return 0; al sistema operativo Linux al final de main()?",
+          opts: [
+            "Que ocurrió un error grave de memoria",
+            "Que el programa finalizó correctamente sin fallos",
+            "Que reinicie la computadora"
+          ],
+          ans: 1,
+          exp: "¡Perfecto! El código 0 significa ejecución exitosa en Linux."
+        },
+        {
+          q: "¿Para qué sirve el punto y coma (;) al final de casi cada instrucción en C?",
+          opts: [
+            "Para indicar al compilador dónde termina exactamente una orden",
+            "Para hacer que el código corra al doble de velocidad",
+            "Para comentar una línea de código"
+          ],
+          ans: 0,
+          exp: "¡Exacto! Sin el punto y coma, gcc lanza un error de sintaxis al compilar."
+        },
+        {
+          q: "¿Cuál es el uso principal del bucle for (int i = 1; i <= 5; i++) en C?",
+          opts: [
+            "Repetir un bloque de instrucciones un número exacto de veces",
+            "Pedir datos por teclado al usuario",
+            "Apagar la terminal de Linux"
+          ],
+          ans: 0,
+          exp: "¡Correcto! Es ideal para generar oleadas, conteos y repeticiones controladas."
+        }
+      ]
+    },
+    en: {
+      pageTitle: "PulseGrid C Academy - Interactive Menu",
+      subtitle: "Interactive C Functions Handbook and Practice Drills",
+      langLabel: "Language:",
+      tabs: {
+        guia: "1. Function Guide",
+        quiz: "2. Quiz Challenge",
+        codigo: "3. Master Code"
+      },
+      guideHeading: "Essential building blocks of C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Loads the standard input/output library (<em>Standard Input/Output</em>). Without it, C does not recognize <code>printf</code> or <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "The mandatory entry point. When you run your program in the terminal, the CPU starts executing right here."
+        },
+        {
+          title: "printf(\"text %d\", variable);",
+          desc: "Prints messages or values to the terminal screen. Use <code>%d</code> to display integers and <code>\\n</code> for a line break."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variable);",
+          desc: "Reads keyboard input from the user and stores it at the variable's memory address (<code>&amp;</code>) (similar to <code>input()</code> in Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "A repeating loop ideal for spawning numbers, enemies, or waves an exact number of times."
+        },
+        {
+          title: "return 0;",
+          desc: "Notifies the operating system (Linux) that the program finished without errors."
+        }
+      ],
+      progressText: (c, total) => `Question ${c} of ${total}`,
+      scoreText: (s) => `Score: ${s}`,
+      wrongPrefix: "Incorrect. ",
+      nextBtn: "Next Question >>",
+      restartBtn: "Restart Challenge",
+      codeHeading: "Ready-to-compile gcc example",
+      codeDesc: "Save this as <code>practice.c</code> and compile it in your XFCE terminal with <code>gcc practice.c -o practice &amp;&amp; ./practice</code>:",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int waves;\n    printf("=== PULSE-X SYSTEM ===\\n");\n    printf("How many waves do you want to spawn?: ");\n    scanf("%d", &waves);\n\n    for (int i = 1; i <= waves; i++) {\n        printf("Spawning wave #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "What is the purpose of #include <stdio.h> at the top of a C program?",
+          opts: [
+            "To paint neon colors on the screen",
+            "To import basic input/output functions like printf and scanf",
+            "To close the program automatically"
+          ],
+          ans: 1,
+          exp: "Correct! Without <stdio.h>, the gcc compiler does not recognize printf or scanf."
+        },
+        {
+          q: "What is the exact purpose of printf() in C?",
+          opts: [
+            "To display text and variables in the console or terminal",
+            "To save a file to the hard drive",
+            "To generate random numbers"
+          ],
+          ans: 0,
+          exp: "Exactly! printf prints formatted messages to the terminal."
+        },
+        {
+          q: "In scanf(\"%d\", &life); what does the & symbol before the variable do?",
+          opts: [
+            "Adds 1 to life",
+            "Provides the exact memory address where the number will be stored",
+            "Comments out the line"
+          ],
+          ans: 1,
+          exp: "Nice! The & operator passes the variable's RAM memory address."
+        },
+        {
+          q: "What role does int main() play in every C program?",
+          opts: [
+            "It is just a decorative comment",
+            "It is the main function where program execution begins",
+            "It is only used to create infinite loops"
+          ],
+          ans: 1,
+          exp: "Right! Every C program always starts executing inside main()."
+        },
+        {
+          q: "What is the %d format specifier used for inside printf?",
+          opts: [
+            "To insert an integer (int) value into the text",
+            "To clear the screen",
+            "To stop a for loop"
+          ],
+          ans: 0,
+          exp: "Correct! %d acts as a placeholder for integer numbers."
+        },
+        {
+          q: "What does return 0; tell the Linux operating system at the end of main()?",
+          opts: [
+            "That a fatal memory error occurred",
+            "That the program finished cleanly with no errors",
+            "To reboot the computer"
+          ],
+          ans: 1,
+          exp: "Perfect! Exit code 0 indicates successful execution in Linux."
+        },
+        {
+          q: "What is the semicolon (;) at the end of nearly every C statement used for?",
+          opts: [
+            "To tell the compiler exactly where a statement ends",
+            "To make the code run twice as fast",
+            "To comment out a line of code"
+          ],
+          ans: 0,
+          exp: "Exactly! Without the semicolon, gcc throws a syntax error when compiling."
+        },
+        {
+          q: "What is the main use of the loop for (int i = 1; i <= 5; i++) in C?",
+          opts: [
+            "To repeat a block of instructions an exact number of times",
+            "To ask the user for keyboard input",
+            "To shut down the Linux terminal"
+          ],
+          ans: 0,
+          exp: "Correct! It is ideal for spawning waves, counting, and controlled repetitions."
+        }
+      ]
+    },
+    pt: {
+      pageTitle: "PulseGrid C Academy - Menu Interativo",
+      subtitle: "Manual Interativo e Treino de Funções em C",
+      langLabel: "Idioma:",
+      tabs: {
+        guia: "1. Guia de Funções",
+        quiz: "2. Desafio de Perguntas",
+        codigo: "3. Código Mestre"
+      },
+      guideHeading: "Peças essenciais da linguagem C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Carrega a biblioteca padrão de entrada e saída (<em>Standard Input/Output</em>). Sem ela, C não conhece <code>printf</code> nem <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "É o ponto de partida obrigatório. Quando você executa o programa no terminal, o processador começa diretamente aqui."
+        },
+        {
+          title: "printf(\"texto %d\", variavel);",
+          desc: "Imprime mensagens ou valores na tela do terminal. Use <code>%d</code> para mostrar números inteiros e <code>\\n</code> para quebrar linha."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variavel);",
+          desc: "Lê um dado do teclado e o guarda no endereço de memória (<code>&amp;</code>) de uma variável (semelhante ao <code>input()</code> em Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "Laço de repetição ideal para gerar números, inimigos ou ondas um número exato de vezes."
+        },
+        {
+          title: "return 0;",
+          desc: "Avisa ao sistema operacional (Linux) que o programa terminou sem erros."
+        }
+      ],
+      progressText: (c, total) => `Pergunta ${c} de ${total}`,
+      scoreText: (s) => `Pontos: ${s}`,
+      wrongPrefix: "Incorreto. ",
+      nextBtn: "Próxima Pergunta >>",
+      restartBtn: "Reiniciar Desafio",
+      codeHeading: "Exemplo pronto para compilar com gcc",
+      codeDesc: "Salve isto como <code>pratica.c</code> e compile no terminal XFCE com <code>gcc pratica.c -o pratica &amp;&amp; ./pratica</code>:",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int ondas;\n    printf("=== SISTEMA PULSE-X ===\\n");\n    printf("Quantas ondas deseja gerar?: ");\n    scanf("%d", &ondas);\n\n    for (int i = 1; i <= ondas; i++) {\n        printf("Gerando onda #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "Para que serve a linha #include <stdio.h> no início de um programa em C?",
+          opts: [
+            "Para pintar cores neon na tela",
+            "Para importar as funções básicas de entrada e saída como printf e scanf",
+            "Para fechar o programa automaticamente"
+          ],
+          ans: 1,
+          exp: "Correto! Sem <stdio.h>, o compilador gcc não reconhece printf nem scanf."
+        },
+        {
+          q: "Qual é a função exata de printf() em C?",
+          opts: [
+            "Exibir texto e variáveis no console ou terminal",
+            "Salvar um arquivo no disco rígido",
+            "Gerar números aleatórios"
+          ],
+          ans: 0,
+          exp: "Exato! printf imprime mensagens formatadas no terminal."
+        },
+        {
+          q: "Em scanf(\"%d\", &vida); para que serve o símbolo & antes da variável?",
+          opts: [
+            "Para somar 1 à vida",
+            "Para indicar o endereço exato de memória onde o número será guardado",
+            "Para comentar a linha"
+          ],
+          ans: 1,
+          exp: "Muito bem! O operador & entrega o endereço na memória RAM da variável."
+        },
+        {
+          q: "Que papel cumpre int main() dentro de qualquer programa em C?",
+          opts: [
+            "É apenas um comentário decorativo",
+            "É a função principal onde todo o programa começa a ser executado",
+            "Serve apenas para criar laços infinitos"
+          ],
+          ans: 1,
+          exp: "Isso mesmo! Todo programa em C começa sempre dentro de main()."
+        },
+        {
+          q: "Para que se usa o especificador %d dentro de um printf?",
+          opts: [
+            "Para inserir o valor de um número inteiro (int) no texto",
+            "Para limpar a tela",
+            "Para interromper o laço for"
+          ],
+          ans: 0,
+          exp: "Correto! %d funciona como marcador de posição para números inteiros."
+        },
+        {
+          q: "O que return 0; informa ao sistema operacional Linux no final de main()?",
+          opts: [
+            "Que ocorreu um erro grave de memória",
+            "Que o programa terminou corretamente sem falhas",
+            "Para reiniciar o computador"
+          ],
+          ans: 1,
+          exp: "Perfeito! O código 0 indica execução bem-sucedida no Linux."
+        },
+        {
+          q: "Para que serve o ponto e vírgula (;) no final de quase toda instrução em C?",
+          opts: [
+            "Para indicar ao compilador onde exatamente termina uma instrução",
+            "Para fazer o código rodar duas vezes mais rápido",
+            "Para comentar uma linha de código"
+          ],
+          ans: 0,
+          exp: "Exato! Sem o ponto e vírgula, o gcc gera um erro de sintaxe ao compilar."
+        },
+        {
+          q: "Qual é o principal uso do laço for (int i = 1; i <= 5; i++) em C?",
+          opts: [
+            "Repetir um bloco de instruções um número exato de vezes",
+            "Pedir dados pelo teclado ao usuário",
+            "Desligar o terminal do Linux"
+          ],
+          ans: 0,
+          exp: "Correto! É ideal para gerar ondas, contagens e repetições controladas."
+        }
+      ]
+    },
+    fr: {
+      pageTitle: "PulseGrid C Academy - Menu Interactif",
+      subtitle: "Manuel Interactif et Entraînement aux Fonctions en C",
+      langLabel: "Langue :",
+      tabs: {
+        guia: "1. Guide des Fonctions",
+        quiz: "2. Défi Quiz",
+        codigo: "3. Code Maître"
+      },
+      guideHeading: "Éléments essentiels du langage C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Charge la bibliothèque standard d'entrée/sortie (<em>Standard Input/Output</em>). Sans elle, le C ne connaît ni <code>printf</code> ni <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "Le point d'entrée obligatoire. Lorsque vous lancez votre programme dans le terminal, le processeur commence ici."
+        },
+        {
+          title: "printf(\"texte %d\", variable);",
+          desc: "Affiche des messages ou des valeurs dans le terminal. Utilisez <code>%d</code> pour les entiers et <code>\\n</code> pour passer à la ligne."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variable);",
+          desc: "Lit une saisie clavier et la stocke à l'adresse mémoire (<code>&amp;</code>) d'une variable (similaire à <code>input()</code> en Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "Boucle répétitive idéale pour générer des nombres, des ennemis ou des vagues un nombre exact de fois."
+        },
+        {
+          title: "return 0;",
+          desc: "Indique au système d'exploitation (Linux) que le programme s'est terminé sans erreur."
+        }
+      ],
+      progressText: (c, total) => `Question ${c} sur ${total}`,
+      scoreText: (s) => `Score : ${s}`,
+      wrongPrefix: "Incorrect. ",
+      nextBtn: "Question Suivante >>",
+      restartBtn: "Recommencer le Défi",
+      codeHeading: "Exemple prêt à compiler avec gcc",
+      codeDesc: "Enregistrez ceci sous <code>pratique.c</code> et compilez dans votre terminal XFCE avec <code>gcc pratique.c -o pratique &amp;&amp; ./pratique</code> :",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int vagues;\n    printf("=== SYSTEME PULSE-X ===\\n");\n    printf("Combien de vagues voulez-vous generer ?: ");\n    scanf("%d", &vagues);\n\n    for (int i = 1; i <= vagues; i++) {\n        printf("Apparition vague #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "À quoi sert la ligne #include <stdio.h> au début d'un programme en C ?",
+          opts: [
+            "À afficher des couleurs néon à l'écran",
+            "À importer les fonctions de base d'entrée/sortie comme printf et scanf",
+            "À fermer le programme automatiquement"
+          ],
+          ans: 1,
+          exp: "Exact ! Sans <stdio.h>, le compilateur gcc ne reconnaît pas printf ni scanf."
+        },
+        {
+          q: "Quel est le rôle exact de printf() en C ?",
+          opts: [
+            "Afficher du texte et des variables dans la console ou le terminal",
+            "Enregistrer un fichier sur le disque dur",
+            "Générer des nombres aléatoires"
+          ],
+          ans: 0,
+          exp: "Tout à fait ! printf affiche des messages formatés dans le terminal."
+        },
+        {
+          q: "Dans scanf(\"%d\", &vie); à quoi sert le symbole & devant la variable ?",
+          opts: [
+            "À ajouter 1 à la variable vie",
+            "À indiquer l'adresse mémoire exacte où enregistrer le nombre",
+            "À commenter la ligne"
+          ],
+          ans: 1,
+          exp: "Bien joué ! L'opérateur & fournit l'adresse en mémoire RAM de la variable."
+        },
+        {
+          q: "Quel est le rôle de int main() dans tout programme en C ?",
+          opts: [
+            "C'est seulement un commentaire décoratif",
+            "C'est la fonction principale où démarre l'exécution du programme",
+            "Elle sert uniquement à créer des boucles infinies"
+          ],
+          ans: 1,
+          exp: "C'est ça ! Tout programme en C commence toujours dans main()."
+        },
+        {
+          q: "À quoi sert le spécificateur %d dans un printf ?",
+          opts: [
+            "À insérer la valeur d'un entier (int) dans le texte",
+            "À effacer l'écran",
+            "À arrêter la boucle for"
+          ],
+          ans: 0,
+          exp: "Correct ! %d sert de marqueur de position pour un nombre entier."
+        },
+        {
+          q: "Qu'indique return 0; au système Linux à la fin de main() ?",
+          opts: [
+            "Qu'une erreur mémoire grave est survenue",
+            "Que le programme s'est terminé correctement sans erreur",
+            "De redémarrer l'ordinateur"
+          ],
+          ans: 1,
+          exp: "Parfait ! Le code 0 signifie une exécution réussie sous Linux."
+        },
+        {
+          q: "À quoi sert le point-virgule (;) à la fin de presque chaque instruction en C ?",
+          opts: [
+            "À indiquer au compilateur où se termine exactement une instruction",
+            "À faire tourner le code deux fois plus vite",
+            "À commenter une ligne de code"
+          ],
+          ans: 0,
+          exp: "Exact ! Sans le point-virgule, gcc renvoie une erreur de syntaxe."
+        },
+        {
+          q: "Quel est l'usage principal de la boucle for (int i = 1; i <= 5; i++) en C ?",
+          opts: [
+            "Répéter un bloc d'instructions un nombre exact de fois",
+            "Demander une saisie clavier à l'utilisateur",
+            "Éteindre le terminal Linux"
+          ],
+          ans: 0,
+          exp: "Correct ! Idéal pour générer des vagues, des compteurs et des répétitions contrôlées."
+        }
+      ]
+    },
+    de: {
+      pageTitle: "PulseGrid C Academy - Interaktives Menü",
+      subtitle: "Interaktives Handbuch und Training für C-Funktionen",
+      langLabel: "Sprache:",
+      tabs: {
+        guia: "1. Funktionshandbuch",
+        quiz: "2. Quiz-Challenge",
+        codigo: "3. Meistercode"
+      },
+      guideHeading: "Wesentliche Bausteine der Sprache C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Lädt die Standardbibliothek für Ein- und Ausgabe (<em>Standard Input/Output</em>). Ohne sie kennt C weder <code>printf</code> noch <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "Der obligatorische Startpunkt. Wenn du dein Programm im Terminal ausführst, startet der Prozessor genau hier."
+        },
+        {
+          title: "printf(\"text %d\", variable);",
+          desc: "Gibt Texte oder Werte im Terminal aus. Verwende <code>%d</code> für Ganzzahlen und <code>\\n</code> für einen Zeilenumbruch."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variable);",
+          desc: "Liest eine Tastatureingabe und speichert sie an der Speicheradresse (<code>&amp;</code>) einer Variable (ähnlich wie <code>input()</code> in Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "Eine Schleife, ideal um Zahlen, Gegner oder Wellen exakt so oft wie gewünscht zu erzeugen."
+        },
+        {
+          title: "return 0;",
+          desc: "Meldet dem Betriebssystem (Linux), dass das Programm fehlerfrei beendet wurde."
+        }
+      ],
+      progressText: (c, total) => `Frage ${c} von ${total}`,
+      scoreText: (s) => `Punkte: ${s}`,
+      wrongPrefix: "Falsch. ",
+      nextBtn: "Nächste Frage >>",
+      restartBtn: "Challenge neu starten",
+      codeHeading: "Kompilierbares Beispiel für gcc",
+      codeDesc: "Speichere dies als <code>uebung.c</code> und kompiliere es im XFCE-Terminal mit <code>gcc uebung.c -o uebung &amp;&amp; ./uebung</code>:",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int wellen;\n    printf("=== PULSE-X SYSTEM ===\\n");\n    printf("Wie viele Wellen moechtest du erzeugen?: ");\n    scanf("%d", &wellen);\n\n    for (int i = 1; i <= wellen; i++) {\n        printf("Erzeuge Welle #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "Wozu dient die Zeile #include <stdio.h> am Anfang eines C-Programms?",
+          opts: [
+            "Um Neonfarben auf den Bildschirm zu malen",
+            "Um grundlegende Ein-/Ausgabefunktionen wie printf und scanf zu laden",
+            "Um das Programm automatisch zu beenden"
+          ],
+          ans: 1,
+          exp: "Richtig! Ohne <stdio.h> kennt der gcc-Compiler weder printf noch scanf."
+        },
+        {
+          q: "Was ist die genaue Aufgabe von printf() in C?",
+          opts: [
+            "Text und Variablen in der Konsole oder im Terminal auszugeben",
+            "Eine Datei auf der Festplatte zu speichern",
+            "Zufallszahlen zu erzeugen"
+          ],
+          ans: 0,
+          exp: "Genau! printf gibt formatierte Meldungen im Terminal aus."
+        },
+        {
+          q: "Wozu dient das Symbol & vor der Variable in scanf(\"%d\", &leben);?",
+          opts: [
+            "Um 1 zu leben hinzuzufügen",
+            "Um die genaue Speicheradresse anzugeben, an der die Zahl gespeichert wird",
+            "Um die Zeile auszukommentieren"
+          ],
+          ans: 1,
+          exp: "Sehr gut! Der Operator & liefert die RAM-Speicheradresse der Variable."
+        },
+        {
+          q: "Welche Funktion erfüllt int main() in jedem C-Programm?",
+          opts: [
+            "Es ist nur ein dekorativer Kommentar",
+            "Es ist die Hauptfunktion, in der die Programmausführung beginnt",
+            "Es dient nur für Endlosschleifen"
+          ],
+          ans: 1,
+          exp: "Stimmt! Jedes C-Programm beginnt immer innerhalb von main()."
+        },
+        {
+          q: "Wofür wird der Platzhalter %d innerhalb von printf verwendet?",
+          opts: [
+            "Um den Wert einer Ganzzahl (int) in den Text einzufügen",
+            "Um den Bildschirm zu löschen",
+            "Um die for-Schleife zu stoppen"
+          ],
+          ans: 0,
+          exp: "Richtig! %d dient als Platzhalter für ganzzahlige Werte."
+        },
+        {
+          q: "Was teilt return 0; dem Linux-System am Ende von main() mit?",
+          opts: [
+            "Dass ein schwerer Speicherfehler aufgetreten ist",
+            "Dass das Programm erfolgreich und ohne Fehler beendet wurde",
+            "Dass der Computer neu gestartet werden soll"
+          ],
+          ans: 1,
+          exp: "Perfekt! Der Rückgabecode 0 bedeutet unter Linux eine erfolgreiche Ausführung."
+        },
+        {
+          q: "Wozu steht das Semikolon (;) am Ende fast jeder Anweisung in C?",
+          opts: [
+            "Um dem Compiler genau anzuzeigen, wo eine Anweisung endet",
+            "Damit der Code doppelt so schnell läuft",
+            "Um eine Codezeile auszukommentieren"
+          ],
+          ans: 0,
+          exp: "Genau! Ohne Semikolon meldet gcc beim Kompilieren einen Syntaxfehler."
+        },
+        {
+          q: "Was ist der Hauptzweck der Schleife for (int i = 1; i <= 5; i++) in C?",
+          opts: [
+            "Einen Anweisungsblock genau so oft wie angegeben zu wiederholen",
+            "Tastatureingaben vom Benutzer abzufragen",
+            "Das Linux-Terminal zu schließen"
+          ],
+          ans: 0,
+          exp: "Richtig! Ideal für Wellen, Zählungen und kontrollierte Wiederholungen."
+        }
+      ]
+    },
+    it: {
+      pageTitle: "PulseGrid C Academy - Menu Interattivo",
+      subtitle: "Manuale Interattivo ed Esercizi sulle Funzioni in C",
+      langLabel: "Lingua:",
+      tabs: {
+        guia: "1. Guida alle Funzioni",
+        quiz: "2. Sfida a Quiz",
+        codigo: "3. Codice Maestro"
+      },
+      guideHeading: "Elementi essenziali del linguaggio C",
+      guideItems: [
+        {
+          title: "#include &lt;stdio.h&gt;",
+          desc: "Carica la libreria standard di input/output (<em>Standard Input/Output</em>). Senza di essa, C non conosce né <code>printf</code> né <code>scanf</code>."
+        },
+        {
+          title: "int main() { ... }",
+          desc: "È il punto di avvio obbligatorio. Quando esegui il programma nel terminale, il processore parte direttamente da qui."
+        },
+        {
+          title: "printf(\"testo %d\", variabile);",
+          desc: "Stampa messaggi o valori sullo schermo del terminale. Usa <code>%d</code> per i numeri interi e <code>\\n</code> per andare a capo."
+        },
+        {
+          title: "scanf(\"%d\", &amp;variabile);",
+          desc: "Legge un dato da tastiera e lo salva nell'indirizzo di memoria (<code>&amp;</code>) di una variabile (simile a <code>input()</code> in Python)."
+        },
+        {
+          title: "for (int i = 0; i &lt; 5; i++)",
+          desc: "Ciclo ripetitivo ideale per generare numeri, nemici o ondate un numero esatto di volte."
+        },
+        {
+          title: "return 0;",
+          desc: "Avvisa il sistema operativo (Linux) che il programma è terminato senza errori."
+        }
+      ],
+      progressText: (c, total) => `Domanda ${c} di ${total}`,
+      scoreText: (s) => `Punti: ${s}`,
+      wrongPrefix: "Errato. ",
+      nextBtn: "Prossima Domanda >>",
+      restartBtn: "Ricomincia Sfida",
+      codeHeading: "Esempio pronto da compilare con gcc",
+      codeDesc: "Salva questo file come <code>pratica.c</code> e compilalo nel terminale XFCE con <code>gcc pratica.c -o pratica &amp;&amp; ./pratica</code>:",
+      codeSample: `#include <stdio.h>\n\nint main() {\n    int ondate;\n    printf("=== SISTEMA PULSE-X ===\\n");\n    printf("Quante ondate vuoi generare?: ");\n    scanf("%d", &ondate);\n\n    for (int i = 1; i <= ondate; i++) {\n        printf("Generazione ondata #%d...\\n", i);\n    }\n\n    return 0;\n}`,
+      questions: [
+        {
+          q: "A cosa serve la riga #include <stdio.h> all'inizio di un programma in C?",
+          opts: [
+            "A colorare lo schermo con effetti neon",
+            "Ad importare le funzioni base di input e output come printf e scanf",
+            "A chiudere automaticamente il programma"
+          ],
+          ans: 1,
+          exp: "Corretto! Senza <stdio.h>, il compilatore gcc non riconosce printf né scanf."
+        },
+        {
+          q: "Qual è la funzione esatta di printf() in C?",
+          opts: [
+            "Mostrare testo e variabili nella console o nel terminale",
+            "Salvare un file sul disco rigido",
+            "Generare numeri casuali"
+          ],
+          ans: 0,
+          exp: "Esatto! printf stampa messaggi formattati nel terminale."
+        },
+        {
+          q: "In scanf(\"%d\", &vita); a cosa serve il simbolo & davanti alla variabile?",
+          opts: [
+            "Ad aggiungere 1 alla variabile vita",
+            "Ad indicare l'indirizzo esatto di memoria dove salvare il numero",
+            "A commentare la riga"
+          ],
+          ans: 1,
+          exp: "Ottimo! L'operatore & fornisce l'indirizzo in memoria RAM della variabile."
+        },
+        {
+          q: "Che ruolo svolge int main() in qualsiasi programma in C?",
+          opts: [
+            "È solo un commento decorativo",
+            "È la funzione principale da cui inizia l'esecuzione del programma",
+            "Serve unicamente a creare cicli infiniti"
+          ],
+          ans: 1,
+          exp: "Proprio così! Ogni programma in C parte sempre dentro main()."
+        },
+        {
+          q: "A cosa serve lo specificatore %d all'interno di printf?",
+          opts: [
+            "Ad inserire il valore di un numero intero (int) dentro il testo",
+            "A pulire lo schermo",
+            "A fermare il ciclo for"
+          ],
+          ans: 0,
+          exp: "Corretto! %d funge da segnaposto per i numeri interi."
+        },
+        {
+          q: "Cosa comunica return 0; al sistema operativo Linux alla fine di main()?",
+          opts: [
+            "Che si è verificato un grave errore di memoria",
+            "Che il programma è terminato correttamente senza errori",
+            "Di riavviare il computer"
+          ],
+          ans: 1,
+          exp: "Perfetto! Il codice 0 indica un'esecuzione riuscita su Linux."
+        },
+        {
+          q: "A cosa serve il punto e virgola (;) alla fine di quasi ogni istruzione in C?",
+          opts: [
+            "Ad indicare al compilatore dove termina esattamente un'istruzione",
+            "A far eseguire il codice al doppio della velocità",
+            "A commentare una riga di codice"
+          ],
+          ans: 0,
+          exp: "Esatto! Senza il punto e virgola, gcc segnala un errore di sintassi."
+        },
+        {
+          q: "Qual è l'uso principale del ciclo for (int i = 1; i <= 5; i++) in C?",
+          opts: [
+            "Ripetere un blocco di istruzioni un numero esatto di volte",
+            "Chiedere dati da tastiera all'utente",
+            "Chiudere il terminale Linux"
+          ],
+          ans: 0,
+          exp: "Corretto! È ideale per generare ondate, conteggi e ripetizioni controllate."
+        }
+      ]
+    }
+  };
+
+  const LANG_KEY = 'pulsegrid_c_examples_lang_v1';
+
+  function detectInitialLang() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('lang');
+      if (q && I18N[q]) return q;
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || 'es').slice(0, 2).toLowerCase();
+      if (I18N[nav]) return nav;
+    } catch {}
+    return 'es';
+  }
+
+  let currentLang = detectInitialLang();
+  let current = 0;
+  let score = 0;
+  let selectedAnswer = null;
+
+  function applyLanguage(lang) {
+    if (!I18N[lang]) return;
+    currentLang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    document.documentElement.lang = lang;
+
+    const t = I18N[lang];
+    document.title = t.pageTitle;
+    document.getElementById('lang-select').value = lang;
+    document.getElementById('subtitle').textContent = t.subtitle;
+    document.getElementById('lang-label').textContent = t.langLabel;
+    document.getElementById('tab-guia').textContent = t.tabs.guia;
+    document.getElementById('tab-quiz').textContent = t.tabs.quiz;
+    document.getElementById('tab-codigo').textContent = t.tabs.codigo;
+
+    document.getElementById('guide-heading').textContent = t.guideHeading;
+    document.getElementById('guide-list').innerHTML = t.guideItems.map(item => `
+      <div class="func-item">
+        <div class="func-title">${item.title}</div>
+        <p>${item.desc}</p>
+      </div>
+    `).join('');
+
+    document.getElementById('code-heading').textContent = t.codeHeading;
+    document.getElementById('code-desc').innerHTML = t.codeDesc;
+    document.getElementById('code-sample').textContent = t.codeSample;
+
+    loadQuestion(true);
+  }
+
+  document.getElementById('lang-select').addEventListener('change', (e) => {
+    applyLanguage(e.target.value);
+  });
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.classList.add('active');
+    if (tabId === 'quiz') loadQuestion(true);
+  }
+
+  function loadQuestion(preserveSelection) {
+    const t = I18N[currentLang];
+    const qObj = t.questions[current];
+    if (!preserveSelection) selectedAnswer = null;
+
+    document.getElementById('q-progress').innerText = t.progressText(current + 1, t.questions.length);
+    document.getElementById('q-score').innerText = t.scoreText(score);
+    document.getElementById('question-text').innerText = qObj.q;
+
+    const fb = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const box = document.getElementById('options-box');
+    box.innerHTML = '';
+
+    qObj.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(idx, btn);
+      if (selectedAnswer !== null) {
+        btn.disabled = true;
+        if (idx === qObj.ans) btn.classList.add('correct');
+        else if (idx === selectedAnswer) btn.classList.add('wrong');
+      }
+      box.appendChild(btn);
+    });
+
+    if (selectedAnswer !== null) {
+      if (selectedAnswer === qObj.ans) {
+        fb.style.color = 'var(--green)';
+        fb.innerText = qObj.exp;
+      } else {
+        fb.style.color = 'var(--red)';
+        fb.innerText = t.wrongPrefix + qObj.exp;
+      }
+      nextBtn.innerText = (current < t.questions.length - 1) ? t.nextBtn : t.restartBtn;
+      nextBtn.classList.remove('hidden');
+    } else {
+      fb.innerText = '';
+      nextBtn.classList.add('hidden');
+    }
+  }
+
+  function checkAnswer(selected, btn) {
+    if (selectedAnswer !== null) return;
+    selectedAnswer = selected;
+    const t = I18N[currentLang];
+    const qObj = t.questions[current];
+    const allBtns = document.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedback');
+
+    if (selected === qObj.ans) {
+      btn.classList.add('correct');
+      score += 10;
+      fb.style.color = 'var(--green)';
+      fb.innerText = qObj.exp;
+    } else {
+      btn.classList.add('wrong');
+      allBtns[qObj.ans].classList.add('correct');
+      fb.style.color = 'var(--red)';
+      fb.innerText = t.wrongPrefix + qObj.exp;
+    }
+
+    document.getElementById('q-score').innerText = t.scoreText(score);
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.innerText = (current < t.questions.length - 1) ? t.nextBtn : t.restartBtn;
+    nextBtn.classList.remove('hidden');
+  }
+
+  function nextQuestion() {
+    const t = I18N[currentLang];
+    current++;
+    if (current >= t.questions.length) {
+      current = 0;
+      score = 0;
+    }
+    selectedAnswer = null;
+    loadQuestion(false);
+  }
+
+  applyLanguage(currentLang);
+</script>
+
+</body>
+</html>

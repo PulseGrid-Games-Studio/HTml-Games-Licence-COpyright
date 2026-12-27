@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Grid: Tower Defense - Merge Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;a casilla de la tienda 
+            background-color: #0d1117;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            display: flex;
+            background-color: #161b22;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+            padding: 15px;
+            gap: 15px;
+            border: 2px solid #00f8fe;
+        }
+        #canvas-wrapper {
+            position: relative;
+        }
+        canvas {
+            background-color: #0c0f14;
+            border-radius: 8px;
+            display: block;
+            cursor: crosshair;
+        }
+        #sidebar {
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #0c0f14;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #30363d;
+        }
+        .stats-panel {
+            margin-bottom: 8px;
+        }
+        .stat-item {
+            font-size: 13px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #30363d;
+            padding-bottom: 3px;
+        }
+        .stat-val {
+            font-weight: bold;
+            color: #00f2fe;
+        }
+        .stat-val.lives { color: #ff0055; }
+        .stat-val.money { color: #ffd700; }
+        
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+            margin: 4px 0 6px 0;
+        }
+
+        .shop-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-bottom: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .shop-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .shop-panel::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+
+        .tower-btn {
+            width: 100%;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: white;
+            padding: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .tower-btn:hover:not(:disabled) {
+            background: #30363d;
+            border-color: #00f2fe;
+            box-shadow: 0 0 6px rgba(0, 242, 254, 0.4);
+        }
+        .tower-btn.selected {
+            background: rgba(0, 242, 254, 0.15);
+            border-color: #00f2fe;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+        }
+        .tower-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .tower-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .icon-laser { background: #00f2fe; box-shadow: 0 0 5px #00f2fe; }
+        .icon-slow { background: #9b51e0; box-shadow: 0 0 5px #9b51e0; }
+        .icon-super_slow { background: #9b51e0; box-shadow: 0 0 5px #9b51e0; }
+        .icon-sniper { background: #ff9f43; box-shadow: 0 0 5px #ff9f43; }
+        .icon-sniper_pro { background: #0d0e15; box-shadow: 0 0 5px #0d0e15; }
+        .icon-Minigun { background: #ff007f; box-shadow: 0 0 5px #ff007f; }
+        .icon-double-laser { background: #00ffaa; box-shadow: 0 0 5px #00ffaa; }
+        .icon-plasma { background: #ff00aa; box-shadow: 0 0 5px #ff00aa; }
+        .icon-emp { background: #00aaff; box-shadow: 0 0 5px #00aaff; }
+        .icon-tesla { background: #ffff00; box-shadow: 0 0 5px #ffff00; }
+        .icon-mines { background: #ff5500; box-shadow: 0 0 5px #ff5500; }
+        .icon-booster { background: #ffaa00; box-shadow: 0 0 5px #ffaa00; }
+        .icon-hacker { background: #aaff00; box-shadow: 0 0 5px #aaff00; }
+        .icon-repair { background: #ffffff; box-shadow: 0 0 5px #ffffff; }
+
+        .tower-info {
+            display: flex;
+            flex-direction: column;
+            font-size: 9px;
+            overflow: hidden;
+        }
+        .tower-name { 
+            font-weight: bold; 
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80px;
+        }
+        .tower-cost { color: #ffd700; font-size: 8px; }
+
+        #inspector-panel {
+            background: #12161f;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            min-height: 75px;
+        }
+        .inspector-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .btn-action {
+            flex: 1;
+            padding: 4px;
+            border: none;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-merge { background: #9b51e0; color: white; }
+        .btn-merge:hover:not(:disabled) { background: #b066f5; box-shadow: 0 0 6px #9b51e0; }
+        .btn-sell { background: #da3633; color: white; }
+        .btn-sell:hover { background: #f85149; }
+        .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .game-controls {
+            display: flex;
+            gap: 5px;
+        }
+        #action-btn {
+            flex: 2;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        #action-btn:hover { background: #2ea043; }
+        #action-btn:disabled { background: #21262d; color: #8b949e; cursor: not-allowed; }
+
+        #speed-btn {
+            flex: 1;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #00f2fe;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        #speed-btn:hover { background: #30363d; }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 20, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            z-index: 10;
+        }
+        .overlay h2 {
+            margin: 0 0 10px 0;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+        .overlay.win h2 { color: #2ea043; text-shadow: 0 0 10px #2ea043;}
+        .overlay.gameover h2 { color: #ff0055; text-shadow: 0 0 10px #ff0055;}
+        .overlay p {
+            margin: 0 0 20px 0;
+            color: #8b949e;
+        }
+        .overlay button {
+            background: #00f2fe;
+            color: #0c0f14;
+            border: none;
+            padding: 10px 25px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .overlay button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00f2fe;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+
+<div id="game-container">
+    <div id="canvas-wrapper">
+        <canvas id="gameCanvas" width="720" height="540"></canvas>
+        
+        <div id="start-screen" class="overlay">
+            <h2 style="color:#00f2fe; text-shadow: 0 0 10px #00f2fe;">NEON GRID TD</h2>
+              <p>
+      Merge identical adjacent towers to evolve them and save the system!<br><br>
+      Controls: clicked tower shop, set tower in the battlefield, tower shoot at enemies
+           </p>
+            <button id="btn-start">START GAME</button>
+        </div>
+
+        <div id="gameover-screen" class="overlay gameover hidden">
+            <h2>SYSTEM CRASHED</h2>
+            <p id="gameover-msg">Your core has been completely infected.</p>
+            <button id="btn-restart">RETRY</button>
+        </div>
+
+        <div id="win-screen" class="overlay win hidden">
+            <h2>SYSTEM SECURE</h2>
+            <p>You have successfully purged all virus waves!</p>
+            <button id="btn-win-restart">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <div id="sidebar">
+        <div>
+            <div class="stats-panel">
+                <div class="section-title">System Status</div>
+                <div class="stat-item"><span>Score:</span> <span id="lbl-score" class="stat-val">0</span></div>
+                <div class="stat-item"><span>Credits:</span> <span id="lbl-money" class="stat-val money">350</span></div>
+                <div class="stat-item"><span>Core HP:</span> <span id="lbl-lives" class="stat-val lives">50</span></div>
+                <div class="stat-item"><span>Wave:</span> <span id="lbl-wave" class="stat-val">0 / 20</span></div>
+            </div>
+
+            <div class="section-title">Turrets (Shop)</div>
+            <div class="shop-panel">
+                <button class="tower-btn" data-type="laser">
+                    <div class="tower-icon icon-laser"></div>
+                    <div class="tower-info"><span class="tower-name">Ultra Laser</span><span class="tower-cost">$100</span></div>
+                </button>  
+                <button class="tower-btn" data-type="Minigun">
+                    <div class="tower-icon icon-Minigun"></div>
+                    <div class="tower-info"><span class="tower-name">Gatling Gun</span><span class="tower-cost">$320</span></div>
+                </button>
+                <button class="tower-btn" data-type="double_laser">
+                    <div class="tower-icon icon-double-laser"></div>
+                    <div class="tower-info"><span class="tower-name">Dual Laser</span><span class="tower-cost">$250</span></div>
+                </button>
+                <button class="tower-btn" data-type="sniper">
+                    <div class="tower-icon icon-sniper"></div>
+                    <div class="tower-info"><span class="tower-name">Heavy Cannon</span><span class="tower-cost">$320</span></div>
+                </button> 
+                <button class="tower-btn" data-type="sniper_pro">
+                    <div class="tower-icon icon-sniper_pro"></div>
+                    <div class="tower-info"><span class="tower-name">Mega Sniper</span><span class="tower-cost">$400</span></div>
+                </button>
+                <button class="tower-btn" data-type="plasma_cannon">
+                    <div class="tower-icon icon-plasma"></div>
+                    <div class="tower-info"><span class="tower-name">Plasma Cannon</span><span class="tower-cost">$450</span></div>
+                </button>
+                <button class="tower-btn" data-type="slow">
+                    <div class="tower-icon icon-slow"></div>
+                    <div class="tower-info"><span class="tower-name">Quantum Stasis</span><span class="tower-cost">$130</span></div>
+                </button>
+                <button class="tower-btn" data-type="super_slow">
+                    <div class="tower-icon icon-super_slow"></div>
+                    <div class="tower-info"><span class="tower-name">Mega Stasis</span><span class="tower-cost">$600</span></div>
+                </button>
+                <button class="tower-btn" data-type="emp_shock">
+                    <div class="tower-icon icon-emp"></div>
+                    <div class="tower-info"><span class="tower-name">EMP Pulse</span><span class="tower-cost">$350</span></div>
+                </button>
+                <button class="tower-btn" data-type="tesla_coil">
+                    <div class="tower-icon icon-tesla"></div>
+                    <div class="tower-info"><span class="tower-name">Tesla Coil</span><span class="tower-cost">$280</span></div>
+                </button>
+                <button class="tower-btn" data-type="mine_launcher">
+                    <div class="tower-icon icon-mines"></div>
+                    <div class="tower-info"><span class="tower-name">Mine Launcher</span><span class="tower-cost">$380</span></div>
+                </button>
+                <button class="tower-btn" data-type="booster">
+                    <div class="tower-icon icon-booster"></div>
+                    <div class="tower-info"><span class="tower-name">Amplifier</span><span class="tower-cost">$300</span></div>
+                </button>
+                <button class="tower-btn" data-type="hacker_node">
+                    <div class="tower-icon icon-hacker"></div>
+                    <div class="tower-info"><span class="tower-name">Hacker Node</span><span class="tower-cost">$500</span></div>
+                </button>
+                <button class="tower-btn" data-type="nano_repair">
+                    <div class="tower-icon icon-repair"></div>
+                    <div class="tower-info"><span class="tower-name">Nano Repairer</span><span class="tower-cost">$750</span></div>
+                </button>
+            </div>
+
+            <div class="section-title">Inspect & Merge</div>
+            <div id="inspector-panel">
+                <span style="color: #8b949e; font-style: italic;">Click a placed turret to inspect or merge.</span>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button id="action-btn">Send Wave</button>
+            <button id="speed-btn">1x</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const lblScore = document.getElementById('lbl-score');
+    const lblMoney = document.getElementById('lbl-money');
+    const lblLives = document.getElementById('lbl-lives');
+    const lblWave = document.getElementById('lbl-wave');
+    const actionBtn = document.getElementById('action-btn');
+    const speedBtn = document.getElementById('speed-btn');
+    const inspectorPanel = document.getElementById('inspector-panel');
+    
+    const startScreen = document.getElementById('start-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const winScreen = document.getElementById('win-screen');
+
+    const cellSize = 45;
+    const cols = canvas.width / cellSize;
+    const rows = canvas.height / cellSize;
+
+    let score = 0;
+    let money = 350;
+    let lives = 50;
+    let currentWave = 0;
+    const maxWaves = 20;
+    let gameRunning = false;
+    let gameSpeed = 1;
+    let selectedTowerType = null;
+    let selectedPlacedTower = null;
+    let mousePos = { x: -100, y: -100 };
+
+    let towers = [];
+    let enemies = [];
+    let projectiles = [];
+    let particles = [];
+
+    const pathGrid = [
+        {x: 0, y: 2}, {x: 4, y: 2}, {x: 4, y: 8}, {x: 9, y: 8},
+        {x: 9, y: 4}, {x: 13, y: 4}, {x: 13, y: 10}, {x: 16, y: 10}
+    ];
+
+    const waypoints = pathGrid.map(pt => ({
+        x: pt.x * cellSize + cellSize / 2,
+        y: pt.y * cellSize + cellSize / 2
+    }));
+
+    const TOWER_TYPES = {
+        Minigun: { cost: 320, color: '#ff007f', range: 190, fireRate: 20, damage: 5, type: 'damage' },
+        sniper_pro: { cost: 400, color: '#0d0e15', range: 500, fireRate: 300, damage: 600, type: 'damage' },
+        laser: { cost: 100, color: '#00f2fe', range: 100, fireRate: 90, damage: 10, type: 'damage' },
+        slow: { cost: 130, color: '#9b51e0', range: 100, fireRate: 100, damage: 5, type: 'slow', slowFactor: 0.4 },
+        super_slow: { cost: 600, color: '#9b51e0', range: 100, fireRate: 10, damage: 5, type: 'slow', slowFactor: 0.1 },
+        sniper: { cost: 320, color: '#ff9f43', range: 239, fireRate: 130, damage: 50, type: 'heavy' },
+        double_laser: { cost: 250, color: '#00ffaa', range: 130, fireRate: 45, damage: 15, type: 'damage' },
+        plasma_cannon: { cost: 450, color: '#ff00aa', range: 180, fireRate: 180, damage: 180, type: 'heavy' },
+        emp_shock: { cost: 350, color: '#00aaff', range: 120, fireRate: 150, damage: 2, type: 'slow', slowFactor: 0.2 },
+        tesla_coil: { cost: 280, color: '#ffff00', range: 90, fireRate: 60, damage: 25, type: 'damage' },
+        mine_launcher: { cost: 380, color: '#ff5500', range: 300, fireRate: 250, damage: 300, type: 'heavy' },
+        booster: { cost: 300, color: '#ffaa00', range: 150, fireRate: 80, damage: 8, type: 'damage' },
+        hacker_node: { cost: 500, color: '#aaff00', range: 200, fireRate: 110, damage: 45, type: 'damage' },
+        nano_repair: { cost: 750, color: '#ffffff', range: 1, fireRate: 500, damage: 0, type: 'repair' }
+    };
+
+    const WAVE_DATA = [
+        { count: 8, hp: 15, speed: 1.2, reward: 45, size: 10, color: '#ff0055' },
+        { count: 12, hp: 20, speed: 1.5, reward: 20, size: 11, color: '#ff3300' },
+        { count: 15, hp: 50, speed: 1.1, reward: 25, size: 14, color: '#ff00aa' },
+        { count: 20, hp: 20, speed: 3, reward: 30, size: 9, color: '#ffff00' },
+        { count: 1, hp: 1000, speed: 0.8, reward: 200, size: 22, color: '#00ff66', isBoss: true},
+        { count: 20, hp: 30, speed: 3, reward: 30, size: 20, color: '#0d0e15' },
+        { count: 8, hp: 5, speed: 5, reward: 45, size: 10, color: '#ff9f43' },
+        { count: 1, hp: 6000, speed: 0.9, reward: 50, size: 25, color: '#00f2fe', isBoss2: true },
+        { count: 3, hp: 100, speed: 1, reward: 30, size: 23, color: '#ff8f32' },
+        { count: 3, hp: 10, speed: 10, reward: 10, size: 13, color: '#00f3f0' },
+        { count: 3, hp: 10, speed: 10, reward: 10, size: 13, color: '#ff2f13' },
+        { count: 2, hp: 7000, speed: 1.03, reward: 30, size: 30, color: '#2f24f2', isDoubleBoss3: true },
+        { count: 25, hp: 150, speed: 1.4, reward: 35, size: 12, color: '#b500ff' },
+        { count: 30, hp: 180, speed: 1.6, reward: 40, size: 12, color: '#00ffcc' },
+        { count: 15, hp: 400, speed: 0.9, reward: 50, size: 16, color: '#ff0055' },
+        { count: 40, hp: 80, speed: 4.0, reward: 20, size: 8, color: '#ffffff' },
+        { count: 1, hp: 12000, speed: 0.6, reward: 500, size: 26, color: '#ff0000', isBoss4: true },
+        { count: 15, hp: 600, speed: 1.2, reward: 60, size: 15, color: '#ffd700' },
+        { count: 50, hp: 200, speed: 2.5, reward: 30, size: 10, color: '#00ff66' },
+        { count: 3, hp: 15000, speed: 0.7, reward: 1000, size: 32, color: '#ff00ff', isTripleBoss5: true }
+    ];
+
+    let waveSpawnTimer = 0;
+    let waveEnemiesToSpawn = 0;
+    let activeWaveData = null;
+
+    function initGame() {
+        score = 0;
+        money = 350;
+        lives = 50;
+        currentWave = 0;
+        towers = [];
+        enemies = [];
+        projectiles = [];
+        particles = [];
+        selectedTowerType = null;
+        selectedPlacedTower = null;
+        
+        updateUI();
+        resetTowerButtons();
+        updateInspector();
+        
+        actionBtn.disabled = false;
+        actionBtn.textContent = "Send Wave";
+    }
+
+    function updateUI() {
+        lblScore.textContent = score;
+        lblMoney.textContent = money;
+        lblLives.textContent = lives;
+        lblWave.textContent = `${currentWave} / ${maxWaves}`;
+
+        document.querySelectorAll('.tower-btn').forEach(btn => {
+            const type = btn.getAttribute('data-type');
+            if (TOWER_TYPES[type].cost > money) {
+                btn.disabled = true;
+            } else {
+                btn.disabled = false;
+            }
+        });
+    }
+
+    function resetTowerButtons() {
+        document.querySelectorAll('.tower-btn').forEach(btn => btn.classList.remove('selected'));
+        selectedTowerType = null;
+    }
+
+    function createExplosion(x, y, color, amount = 8) {
+        for (let i = 0; i < amount; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                radius: Math.random() * 3 + 1,
+                color: color,
+                alpha: 1,
+                decay: Math.random() * 0.03 + 0.02
+            });
+        }
+    }
+
+    class Enemy {
+        constructor(data) {
+            this.x = waypoints[0].x;
+            this.y = waypoints[0].y;
+            this.maxHp = data.hp;
+            this.hp = data.hp;
+            this.speed = data.speed;
+            this.baseSpeed = data.speed;
+            this.reward = data.reward;
+            this.size = data.size;
+            this.color = data.color;
+            this.isBoss = data.isBoss || false;
+            this.waypointIndex = 0;
+            this.slowTimer = 0;
+        }
+
+        update() {
+            if (this.slowTimer > 0) {
+                this.slowTimer -= gameSpeed;
+                if (this.slowTimer <= 0) this.speed = this.baseSpeed;
+            }
+
+            let target = waypoints[this.waypointIndex + 1];
+            if (!target) return false;
+
+            let dx = target.x - this.x;
+            let dy = target.y - this.y;
+            let dist = Math.hypot(dx, dy);
+            let moveStep = this.speed * gameSpeed;
+
+            if (dist < moveStep) {
+                this.x = target.x;
+                this.y = target.y;
+                this.waypointIndex++;
+                if (this.waypointIndex >= waypoints.length - 1) {
+                    lives -= this.isBoss ? 10 : 1;
+                    if (lives < 0) lives = 0;
+                    createExplosion(this.x, this.y, '#ff0055', 20);
+                    updateUI();
+                    return false;
+                }
+            } else {
+                this.x += (dx / dist) * moveStep;
+                this.y += (dy / dist) * moveStep;
+            }
+            return true;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = this.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (this.hp < this.maxHp) {
+                let barW = this.size * 2;
+                let barH = 4;
+                ctx.fillStyle = '#333';
+                ctx.fillRect(this.x - this.size, this.y - this.size - 8, barW, barH);
+                
+                let hpRatio = Math.max(0, this.hp / this.maxHp);
+                ctx.fillStyle = this.slowTimer > 0 ? '#9b51e0' : '#00ff66';
+                ctx.fillRect(this.x - this.size, this.y - this.size - 8, barW * hpRatio, barH);
+            }
+        }
+
+        applySlow(factor, duration) {
+            this.speed = this.baseSpeed * factor;
+            this.slowTimer = Math.max(this.slowTimer, duration);
+        }
+    }
+
+    class Tower {
+        constructor(gx, gy, profile, typeKey) {
+            this.gx = gx;
+            this.gy = gy;
+            this.x = gx * cellSize + cellSize / 2;
+            this.y = gy * cellSize + cellSize / 2;
+            this.typeKey = typeKey;
+            this.color = profile.color;
+            this.range = profile.range;
+            this.fireRate = profile.fireRate;
+            this.damage = profile.damage;
+            this.type = profile.type;
+            this.slowFactor = profile.slowFactor || null;
+            this.level = 1;
+            this.cooldown = 0;
+            this.angle = 0;
+        }
+
+        upgradeLevel() {
+            if (this.level < 3) {
+                this.level++;
+                this.damage *= 1.6;
+                this.range *= 1.15;
+                this.fireRate = Math.max(10, Math.floor(this.fireRate * 0.85));
+                createExplosion(this.x, this.y, '#9b51e0', 15);
+                updateInspector();
+            }
+        }
+
+        canMergeWith(other) {
+            return other && other !== this && other.typeKey === this.typeKey && other.level === this.level && this.level < 3;
+        }
+
+        update() {
+            if (this.cooldown > 0) this.cooldown -= gameSpeed;
+
+            if (this.type === 'repair') {
+                if (this.cooldown <= 0) {
+                    if (lives < 50) lives++;
+                    updateUI();
+                    this.cooldown = this.fireRate;
+                }
+                return;
+            }
+
+            let target = null;
+            let minDist = this.range;
+
+            for (let enemy of enemies) {
+                let d = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+                if (d < minDist) {
+                    minDist = d;
+                    target = enemy;
+                }
+            }
+
+            if (target) {
+                this.angle = Math.atan2(target.y - this.y, target.x - this.x);
+                if (this.cooldown <= 0) {
+                    this.fire(target);
+                    this.cooldown = this.fireRate;
+                }
+            }
+        }
+
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            
+            ctx.fillStyle = '#1f242e';
+            ctx.strokeStyle = selectedPlacedTower === this ? '#00f2fe' : '#30363d';
+            ctx.lineWidth = selectedPlacedTower === this ? 3 : 2;
+            ctx.beginPath();
+            ctx.rect(-cellSize/2 + 4, -cellSize/2 + 4, cellSize - 8, cellSize - 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd700';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(`Lv.${this.level}`, -cellSize/2 + 7, -cellSize/2 + 14);
+
+            let mGridX = Math.floor(mousePos.x / cellSize);
+            let mGridY = Math.floor(mousePos.y / cellSize);
+            if ((mGridX === this.gx && mGridY === this.gy && !selectedTowerType) || selectedPlacedTower === this) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.range, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.04)';
+                ctx.strokeStyle = 'rgba(0, 242, 254, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.rotate(this.angle);
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 8 + (this.level * 3);
+            ctx.shadowColor = this.color;
+            
+            if (this.type === 'damage') {
+                ctx.beginPath();
+                ctx.arc(0, 0, 8 + this.level * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(0, -3, 14 + this.level * 2, 6);
+            } else if (this.type === 'slow') {
+                ctx.beginPath();
+                ctx.rect(-7 - this.level, -7 - this.level, 14 + this.level * 2, 14 + this.level * 2);
+                ctx.fill();
+                ctx.fillRect(0, -2, 12, 4);
+            } else if (this.type === 'repair') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-8, -3, 16, 6);
+                ctx.fillRect(-3, -8, 6, 16);
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(-10, -8);
+                ctx.lineTo(12 + this.level * 2, 0);
+                ctx.lineTo(-10, 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillRect(0, -4, 16, 8);
+            }
+            
+            ctx.restore();
+        }
+
+        fire(target) {
+            projectiles.push({
+                x: this.x,
+                y: this.y,
+                target: target,
+                speed: this.type === 'heavy' ? 10 : 7,
+                damage: this.damage,
+                color: this.color,
+                type: this.type,
+                slowFactor: this.slowFactor
+            });
+        }
+    }
+
+    function isValidPlacement(gx, gy) {
+        if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return false;
+        if (towers.some(t => t.gx === gx && t.gy === gy)) return false;
+
+        for (let i = 0; i < pathGrid.length - 1; i++) {
+            let p1 = pathGrid[i];
+            let p2 = pathGrid[i+1];
+            
+            let minX = Math.min(p1.x, p2.x);
+            let maxX = Math.max(p1.x, p2.x);
+            let minY = Math.min(p1.y, p2.y);
+            let maxY = Math.max(p1.y, p2.y);
+
+            if (gx >= minX && gx <= maxX && gy >= minY && gy <= maxY) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function updateInspector() {
+        if (!selectedPlacedTower) {
+            inspectorPanel.innerHTML = `<span style="color: #8b949e; font-style: italic;">Click a placed turret to inspect or merge.</span>`;
+            return;
+        }
+
+        let t = selectedPlacedTower;
+        let adjTowers = towers.filter(ot => ot !== t && Math.abs(ot.gx - t.gx) + Math.abs(ot.gy - t.gy) === 1);
+        let canMerge = adjTowers.some(ot => t.canMergeWith(ot));
+
+        inspectorPanel.innerHTML = `
+            <div style="font-weight: bold; color: #00f2fe; margin-bottom: 2px;">${t.typeKey.toUpperCase()} (Lv.${t.level})</div>
+            <div style="font-size: 10px; color: #8b949e;">Damage: ${Math.round(t.damage)} | Range: ${Math.round(t.range)}</div>
+            <div class="inspector-actions">
+                <button class="btn-action btn-merge" id="btn-merge-action" ${!canMerge ? 'disabled' : ''}>Merge</button>
+                <button class="btn-action btn-sell" id="btn-sell-action">Sell ($${Math.floor(TOWER_TYPES[t.typeKey].cost * 0.7 * t.level)})</button>
+            </div>
+        `;
+
+        document.getElementById('btn-sell-action').addEventListener('click', () => {
+            let refund = Math.floor(TOWER_TYPES[t.typeKey].cost * 0.7 * t.level);
+            money += refund;
+            towers = towers.filter(tw => tw !== t);
+            selectedPlacedTower = null;
+            updateUI();
+            updateInspector();
+        });
+
+        if (canMerge) {
+            document.getElementById('btn-merge-action').addEventListener('click', () => {
+                let partner = adjTowers.find(ot => t.canMergeWith(ot));
+                if (partner) {
+                    t.upgradeLevel();
+                    towers = towers.filter(tw => tw !== partner);
+                    selectedPlacedTower = t;
+                    updateInspector();
+                }
+            });
+        }
+    }
+
+    function loop() {
+        if (!gameRunning) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#21262d';
+        ctx.lineWidth = cellSize;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(waypoints[0].x, waypoints[0].y);
+        for (let i = 1; i < waypoints.length; i++) {
+            ctx.lineTo(waypoints[i].x, waypoints[i].y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#30363d';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        if (waveEnemiesToSpawn > 0) {
+            waveSpawnTimer -= gameSpeed;
+            if (waveSpawnTimer <= 0) {
+                enemies.push(new Enemy(activeWaveData));
+                waveEnemiesToSpawn--;
+                waveSpawnTimer = activeWaveData.isBoss ? 0 : 35;
+            }
+        }
+
+        for (let tower of towers) {
+            tower.update();
+            tower.draw();
+        }
+
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+            let p = projectiles[i];
+            
+            if (!enemies.includes(p.target)) {
+                projectiles.splice(i, 1);
+                continue;
+            }
+
+            let dx = p.target.x - p.x;
+            let dy = p.target.y - p.y;
+            let dist = Math.hypot(dx, dy);
+            let moveStep = p.speed * gameSpeed;
+
+            if (dist < moveStep) {
+                p.target.hp -= p.damage;
+                if (p.type === 'slow') p.target.applySlow(p.slowFactor, 90);
+                
+                createExplosion(p.target.x, p.target.y, p.color, 5);
+
+                if (p.target.hp <= 0) {
+                    createExplosion(p.target.x, p.target.y, p.target.color, 15);
+                    money += p.target.reward;
+                    score += p.target.reward * 10;
+                    enemies = enemies.filter(e => e !== p.target);
+                    updateUI();
+                }
+                projectiles.splice(i, 1);
+            } else {
+                p.x += (dx / dist) * moveStep;
+                p.y += (dy / dist) * moveStep;
+
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = p.type === 'heavy' ? 4 : 2;
+                ctx.beginPath();
+                ctx.moveTo(p.x - (dx/dist)*8, p.y - (dy/dist)*8);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            }
+        }
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            if (!enemies[i].update()) {
+                enemies.splice(i, 1);
+            } else {
+                enemies[i].draw();
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let pt = particles[i];
+            pt.x += pt.vx * gameSpeed;
+            pt.y += pt.vy * gameSpeed;
+            pt.alpha -= pt.decay * gameSpeed;
+            if (pt.alpha <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        if (selectedTowerType) {
+            let gx = Math.floor(mousePos.x / cellSize);
+            let gy = Math.floor(mousePos.y / cellSize);
+            let isValid = isValidPlacement(gx, gy) && money >= TOWER_TYPES[selectedTowerType].cost;
+
+            ctx.fillStyle = isValid ? 'rgba(0, 255, 102, 0.2)' : 'rgba(255, 0, 85, 0.2)';
+            ctx.fillRect(gx * cellSize, gy * cellSize, cellSize, cellSize);
+
+            ctx.beginPath();
+            ctx.arc(gx * cellSize + cellSize/2, gy * cellSize + cellSize/2, TOWER_TYPES[selectedTowerType].range, 0, Math.PI * 2);
+            ctx.strokeStyle = isValid ? '#00ff66' : '#ff0055';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        if (lives <= 0) {
+            gameRunning = false;
+            gameoverScreen.classList.remove('hidden');
+        } else if (currentWave === maxWaves && enemies.length === 0 && waveEnemiesToSpawn === 0) {
+            gameRunning = false;
+            winScreen.classList.remove('hidden');
+        }
+
+        requestAnimationFrame(loop);
+    }
+
+    actionBtn.addEventListener('click', () => {
+        if (waveEnemiesToSpawn > 0 || enemies.length > 0) return;
+        
+        if (currentWave < maxWaves) {
+            activeWaveData = WAVE_DATA[currentWave];
+            waveEnemiesToSpawn = activeWaveData.count;
+            waveSpawnTimer = 0;
+            currentWave++;
+            updateUI();
+            
+            actionBtn.disabled = true;
+            actionBtn.textContent = "Defending...";
+        }
+    });
+
+    speedBtn.addEventListener('click', () => {
+        if (gameSpeed === 1) {
+            gameSpeed = 2;
+            speedBtn.textContent = "2x";
+        } else {
+            gameSpeed = 1;
+            speedBtn.textContent = "1x";
+        }
+    });
+
+    setInterval(() => {
+        if (gameRunning && waveEnemiesToSpawn === 0 && enemies.length === 0 && currentWave < maxWaves) {
+            actionBtn.disabled = false;
+            actionBtn.textContent = "Send Wave " + (currentWave + 1);
+        }
+    }, 500);
+
+    document.querySelectorAll('.tower-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const type = btn.getAttribute('data-type');
+            
+            if (selectedTowerType === type) {
+                resetTowerButtons();
+            } else {
+                document.querySelectorAll('.tower-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedTowerType = type;
+                selectedPlacedTower = null;
+                updateInspector();
+            }
+        });
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mousePos.x = e.clientX - rect.left;
+        mousePos.y = e.clientY - rect.top;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        mousePos = { x: -100, y: -100 };
+    });
+
+    canvas.addEventListener('click', () => {
+        let gx = Math.floor(mousePos.x / cellSize);
+        let gy = Math.floor(mousePos.y / cellSize);
+
+        if (selectedTowerType) {
+            let profile = TOWER_TYPES[selectedTowerType];
+            if (isValidPlacement(gx, gy) && money >= profile.cost) {
+                money -= profile.cost;
+                towers.push(new Tower(gx, gy, profile, selectedTowerType));
+                updateUI();
+                
+                if (money < profile.cost) {
+                    resetTowerButtons();
+                }
+            }
+        } else {
+            let clickedTower = towers.find(t => t.gx === gx && t.gy === gy);
+            selectedPlacedTower = clickedTower || null;
+            updateInspector();
+        }
+    });
+
+    window.addEventListener('contextmenu', (e) => {
+        if (selectedTowerType || selectedPlacedTower) {
+            e.preventDefault();
+            resetTowerButtons();
+            selectedPlacedTower = null;
+            updateInspector();
+        }
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+        startScreen.classList.add('hidden');
+        if (!gameRunning) {
+            gameRunning = true;
+            initGame();
+            loop();
+        }
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        gameoverScreen.classList.add('hidden');
+        gameRunning = true;
+        initGame();
+        loop();
+    });
+
+    document.getElementById('btn-win-restart').addEventListener('click', () => {
+        winScreen.classList.add('hidden');
+        gameRunning = true;
+        initGame();
+        loop();
+    });
+</script>
+</body>
+</html>
